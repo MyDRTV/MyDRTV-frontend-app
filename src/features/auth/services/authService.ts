@@ -1,21 +1,13 @@
 import { api } from "../../../global/services/api/client";
-import {
-    LoginCredentials,
-    LoginResponse,
-    UpdateUser,
-    User,
-} from "../types/authTypes";
+import { LoginCredentials, LoginResponse, UpdateUser, User } from "../types/authTypes";
 
 import { tokenStorage } from "../../../global/services/storage/tokenStorage";
 
 export const authService = {
   // Login
-  login: async (data: LoginCredentials): Promise<User> => {
+  login: async (data: LoginCredentials): Promise<void> => {
     const response = await api.post<LoginResponse>("/auth/login", data);
-
     await tokenStorage.setToken(response.data.access_token);
-
-    return response.data.user;
   },
 
   // Update user

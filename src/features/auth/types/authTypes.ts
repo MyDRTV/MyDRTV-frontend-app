@@ -5,7 +5,8 @@ export type LoginCredentials = {
 
 export type LoginResponse = {
   access_token: string;
-  user: User;
+  user_pk: string;
+  user_role: string;
 };
 
 export type User = {
