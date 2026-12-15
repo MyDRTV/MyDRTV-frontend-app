@@ -1,7 +1,7 @@
 import { isAxiosError } from "axios";
-import { useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, Text, TextInput, View } from "react-native";
+import { Button, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { authService } from "@/features/auth/services/authService";
 
@@ -27,14 +27,37 @@ export default function LoginScreen() {
   }
 
   return (
-    <View style={{ flex: 1, justifyContent: "center", padding: 16, gap: 12 }}>
-      <Text>E-mail</Text>
-      <TextInput accessibilityLabel="E-mail" placeholder="Indtast din e-mail" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={{ borderWidth: 1, borderColor: "#888", borderRadius: 8, padding: 12 }} />
-      <Text>Adgangskode</Text>
-      <TextInput accessibilityLabel="Adgangskode" placeholder="Indtast din adgangskode" secureTextEntry value={password} onChangeText={setPassword} style={{ borderWidth: 1, borderColor: "#888", borderRadius: 8, padding: 12 }} />
+    <View style={styles.container}>
+      <Text accessibilityRole="header" style={styles.title}>
+        Login
+      </Text>
+      <View style={styles.field}>
+        <Text>E-mail</Text>
+        <TextInput accessibilityLabel="E-mail" placeholder="Indtast din e-mail" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={styles.input} />
+      </View>
+      <View style={styles.field}>
+        <Text>Adgangskode</Text>
+        <TextInput accessibilityLabel="Adgangskode" placeholder="Indtast din adgangskode" secureTextEntry value={password} onChangeText={setPassword} style={styles.input} />
+      </View>
 
       {errorMessage ? <Text>{errorMessage}</Text> : null}
       <Button title={isSubmitting ? "Logger ind…" : "Log ind"} disabled={isSubmitting || !email.trim() || !password} onPress={handleLogin} />
+
+      {/* replace: login bliver ikke liggende bagved, så man ikke kan gå tilbage */}
+      <Text style={{ textAlign: "center" }}>
+        Har du ikke en bruger?{" "}
+        <Link href="/signup" replace style={{ textDecorationLine: "underline" }}>
+          Signup
+        </Link>
+      </Text>
     </View>
   );
 }
+
+// gap i container: afstand mellem felterne. gap i field: label tæt på sit input.
+const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: "center", padding: 16, gap: 36 },
+  title: { fontSize: 32, fontWeight: "700", textAlign: "center", marginBottom: 16 },
+  field: { gap: 6 },
+  input: { borderWidth: 1, borderColor: "#888", borderRadius: 8, padding: 12 },
+});
