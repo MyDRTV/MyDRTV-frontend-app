@@ -1,9 +1,14 @@
 import { api } from "../../../global/services/api/client";
-import { LoginCredentials, LoginResponse, UpdateUser, User } from "../types/authTypes";
+import { LoginCredentials, LoginResponse, SignupInput, UpdateUser, User } from "../types/authTypes";
 
 import { tokenStorage } from "../../../global/services/storage/tokenStorage";
 
 export const authService = {
+  // Signup. Backend opretter brugeren med rollen "user".
+  signup: async (data: SignupInput): Promise<void> => {
+    await api.post("/auth/signup", data);
+  },
+
   // Login
   login: async (data: LoginCredentials): Promise<void> => {
     const response = await api.post<LoginResponse>("/auth/login", data);

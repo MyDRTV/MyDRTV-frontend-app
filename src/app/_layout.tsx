@@ -5,6 +5,9 @@ export default function RootLayout() {
   return (
     <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      {/* Login og signup: ingen header med tilbage-knap, og man kan ikke swipe tilbage */}
+      <Stack.Screen name="(auth)/login" options={{ headerShown: false, gestureEnabled: false }} />
+      <Stack.Screen name="(auth)/signup" options={{ headerShown: false, gestureEnabled: false }} />
     </Stack>
   );
 }
