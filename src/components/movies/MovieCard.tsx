@@ -74,7 +74,7 @@ export default function MovieCard({
         }}
       >
         <MaterialIcons
-          name={saved ? "bookmark" : "bookmark-add"}
+          name={saved ? "bookmark" : "bookmark-outline"}
           size={24}
           color="black"
         />
