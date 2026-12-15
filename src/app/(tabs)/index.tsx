@@ -1,42 +1,28 @@
-import { isAxiosError } from "axios";
+import MovieCard from "@/components/movies/MovieCard";
+import { useMovies } from "@/features/movies/hooks/useMovies";
+import { useWatchlist } from "@/features/watchlist/hooks/useWatchlist";
 import { Link, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { ActivityIndicator, FlatList, Text } from "react-native";
 
-import { movieService } from "@/features/movies/services/movieService";
-import type { Movie } from "@/features/movies/types/movieTypes";
-
-import MovieCard from "@/components/movies/MovieCard";
-
 export default function MoviesScreen() {
-  const [movies, setMovies] = useState<Movie[]>();
-
-  const [hasError, setHasError] = useState(false);
+  const { movies, hasError } = useMovies();
+  const {
+    watchlist,
+    getWatchlist,
+    isLoading: isWatchlistLoading,
+    hasLoaded: hasWatchlistLoaded,
+    hasError: hasWatchlistError,
+    addToWatchlist,
+    removeFromWatchlist,
+  } = useWatchlist();
 
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      setHasError(false);
-
-      movieService
-        .getMovies()
-        .then((result) => {
-          if (active) setMovies(result);
-        })
-        .catch((error: unknown) => {
-          if (isAxiosError(error)) {
-            console.warn("Film-API", error.response?.status ?? error.message);
-          } else {
-            console.warn("Film-API", error);
-          }
-
-          if (active) setHasError(true);
-        });
-      return () => {
-        active = false;
-      };
-    }, []),
+      void getWatchlist();
+    }, [getWatchlist]),
   );
+
   if (hasError) {
     return (
       <>
@@ -45,7 +31,9 @@ export default function MoviesScreen() {
       </>
     );
   }
-  if (!movies) return <ActivityIndicator accessibilityLabel="Henter film" />;
+  if (!movies || isWatchlistLoading) {
+    return <ActivityIndicator accessibilityLabel="Henter film" />;
+  }
 
   return (
     <FlatList
@@ -57,8 +45,23 @@ export default function MoviesScreen() {
         paddingVertical: 16,
         gap: 12,
       }}
+      ListHeaderComponent={
+        hasWatchlistError ? (
+          <Text>Watchlist-status kunne ikke hentes. Prøv at logge ind igen.</Text>
+        ) : null
+      }
       ListEmptyComponent={<Text>Der er ingen film endnu.</Text>}
-      renderItem={({ item }) => <MovieCard movie={item} />}
+      renderItem={({ item }) => (
+        <MovieCard
+          movie={item}
+          isSaved={watchlist.some(
+            (watchlistItem) => watchlistItem.movie_fk === item.movie_pk,
+          )}
+          canToggleSaved={hasWatchlistLoaded && !hasWatchlistError}
+          onAdd={addToWatchlist}
+          onRemove={removeFromWatchlist}
+        />
+      )}
     />
   );
 }

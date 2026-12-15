@@ -9,7 +9,11 @@ export type Movie = {
   movie_description: string | null;
   movie_release_year: string;
   movie_poster_url: string | null;
+<<<<<<< HEAD
   genres: Genre[];
+=======
+  genres?: { genre_pk: string; genre_name: string }[] | null;
+>>>>>>> create/watchlist
   averageRating: number | null;
 };
 

@@ -10,8 +10,9 @@ export const watchlistService = {
 
   // Tilføj film til watchlist
   addToWatchlist: async (movieId: string): Promise<WatchlistItem> => {
-    const response = await api.post<WatchlistItem>(`/watchlist/${movieId}`);
-
+    const response = await api.post<WatchlistItem>("/watchlist", {
+      moviePk: movieId,
+    });
     return response.data;
   },
 
