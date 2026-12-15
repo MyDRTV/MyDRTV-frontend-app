@@ -1,10 +1,23 @@
+import { movieService } from "@/features/movies/services/movieService";
+import { useRatings } from "@/features/ratings/hooks/useRatings";
+import type {
+  Movie,
+  MovieDetailsResult,
+} from "@/features/movies/types/movieTypes";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Image } from "expo-image";
 import { Link, Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
-
-import { movieService } from "@/features/movies/services/movieService";
-import type { Movie, MovieDetailsResult } from "@/features/movies/types/movieTypes";
+import { tokenStorage } from "@/global/services/storage/tokenStorage";
+import {
+  Alert,
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 // Henter og viser én film. Samme opbygning som MovieDetails på web: komponenten får id'et og henter selv filmen via service.
 export default function MovieDetails({ id }: { id: string }) {
@@ -27,10 +40,19 @@ export default function MovieDetails({ id }: { id: string }) {
   return (
     <>
       <Stack.Screen options={{ title }} />
-      {!result && <ActivityIndicator accessibilityLabel="Henter film" style={styles.loading} />}
+      {!result && (
+        <ActivityIndicator
+          accessibilityLabel="Henter film"
+          style={styles.loading}
+        />
+      )}
       {result?.status === "found" && <MovieInfo movie={result.movie} />}
-      {result?.status === "not-found" && <Text style={styles.message}>Filmen findes ikke.</Text>}
-      {result?.status === "error" && <Text style={styles.message}>Filmen kunne ikke hentes.</Text>}
+      {result?.status === "not-found" && (
+        <Text style={styles.message}>Filmen findes ikke.</Text>
+      )}
+      {result?.status === "error" && (
+        <Text style={styles.message}>Filmen kunne ikke hentes.</Text>
+      )}
       {result?.status === "unauthorized" && (
         <View style={styles.messageBox}>
           <Text>Du skal være logget ind for at se filmen.</Text>
@@ -43,8 +65,87 @@ export default function MovieDetails({ id }: { id: string }) {
 
 // Selve visningen: plakat, titel, år, genrer og beskrivelse.
 function MovieInfo({ movie }: { movie: Movie }) {
+  const [rating, setRating] = useState(0);
+  const [ratingId, setRatingId] = useState<string>();
+  const [isLoadingRating, setIsLoadingRating] = useState(true);
+  const [ratingLoadError, setRatingLoadError] = useState(false);
+  const [isSavingRating, setIsSavingRating] = useState(false);
+  const {
+    getMyRating,
+    createRating,
+    updateRating,
+    deleteRating,
+  } = useRatings();
   const posterUrl = movie.movie_poster_url?.trim();
   const genres = movie.genres?.map((genre) => genre.genre_name).join(", ");
+
+  useEffect(() => {
+    let active = true;
+    setIsLoadingRating(true);
+    setRatingLoadError(false);
+    setRating(0);
+    setRatingId(undefined);
+
+    const loadRating = async () => {
+      try {
+        const userPk = await tokenStorage.getUserPk();
+        if (!userPk) return;
+
+        const userRating = await getMyRating(movie.movie_pk);
+
+        if (active) {
+          setRatingId(userRating?.rating_pk);
+          setRating(userRating?.rating ?? 0);
+        }
+      } catch (error: unknown) {
+        console.error("Rating-API fejl", error);
+        if (active) setRatingLoadError(true);
+      } finally {
+        if (active) setIsLoadingRating(false);
+      }
+    };
+
+    void loadRating();
+
+    return () => {
+      active = false;
+    };
+  }, [getMyRating, movie.movie_pk]);
+
+  const handleRatingPress = async (selectedRating: number) => {
+    if (isLoadingRating || ratingLoadError || isSavingRating) return;
+
+    setIsSavingRating(true);
+    try {
+      const userPk = await tokenStorage.getUserPk();
+      if (!userPk) {
+        Alert.alert("Log ind", "Du skal være logget ind for at bedømme filmen.");
+        return;
+      }
+
+      const nextRating =
+        rating === selectedRating ? rating - 1 : selectedRating;
+
+      if (nextRating === 0 && ratingId) {
+        await deleteRating(ratingId);
+        setRatingId(undefined);
+      } else if (ratingId) {
+        await updateRating(ratingId, { rating: nextRating });
+      } else if (nextRating > 0) {
+        const createdRating = await createRating(movie.movie_pk, {
+          rating: nextRating,
+        });
+        setRatingId(createdRating.rating_pk);
+      }
+
+      setRating(nextRating);
+    } catch (error: unknown) {
+      console.error("Rating-API fejl", error);
+      Alert.alert("Kunne ikke gemme bedømmelsen", "Prøv igen senere.");
+    } finally {
+      setIsSavingRating(false);
+    }
+  };
 
   return (
     // "automatic" lader iOS skubbe indholdet ned under Stack-headeren, så det ikke starter bag den.
@@ -78,6 +179,42 @@ function MovieInfo({ movie }: { movie: Movie }) {
           </Text>
         ) : null}
       </View>
+      <View style={styles.ratingStars}>
+        {Array.from({ length: 5 }, (_, index) => {
+          const selected = index < rating;
+
+          return (
+            <Pressable
+              key={index}
+              style={styles.starButton}
+              onPress={() => void handleRatingPress(index + 1)}
+              disabled={
+                isLoadingRating || ratingLoadError || isSavingRating
+              }
+              accessibilityRole="button"
+              accessibilityLabel={`Bedøm ${index + 1} ${
+                index === 0 ? "stjerne" : "stjerner"
+              }`}
+              accessibilityState={{
+                selected,
+                disabled:
+                  isLoadingRating || ratingLoadError || isSavingRating,
+              }}
+            >
+              {selected ? (
+                <FontAwesome name="star" size={24} color="black" />
+              ) : (
+                <FontAwesome name="star-o" size={24} color="black" />
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
+      {ratingLoadError ? (
+        <Text style={styles.message}>
+          Din rating kunne ikke hentes. Prøv igen senere.
+        </Text>
+      ) : null}
 
       {movie.movie_description ? (
         <View style={styles.descriptionSection}>
@@ -119,6 +256,12 @@ const styles = StyleSheet.create({
   },
   info: {
     gap: 8,
+  },
+  ratingStars: {
+    flexDirection: "row",
+  },
+  starButton: {
+    padding: 4,
   },
   title: {
     color: "#171A20",

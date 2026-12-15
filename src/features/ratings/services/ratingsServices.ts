@@ -1,10 +1,26 @@
 import { api } from "../../../global/services/api/client";
-import { CreateRating, Ratings, UpdateRating } from "../types/ratingsTypes";
+import type {
+  CreateRating,
+  CreatedRating,
+  MyRating,
+  Ratings,
+  UpdateRating,
+  UpdatedRating,
+} from "../types/ratingsTypes";
 
 export const ratingService = {
   // Get all ratings for a movie
   getRatingsByMovieId: async (movieId: string): Promise<Ratings[]> => {
-    const response = await api.get<Ratings[]>(`/${movieId}/ratings`);
+    const response = await api.get<Ratings[]>(`/ratings/${movieId}/ratings`);
+
+    return response.data;
+  },
+
+  // Get the current user's rating for a movie
+  getMyRating: async (movieId: string): Promise<MyRating | null> => {
+    const response = await api.get<MyRating | null>(
+      `/ratings/${movieId}/my-rating`,
+    );
 
     return response.data;
   },
@@ -13,20 +29,22 @@ export const ratingService = {
   createRating: async (
     movieId: string,
     data: CreateRating,
-  ): Promise<Ratings> => {
-    const response = await api.post<Ratings>(`/${movieId}/ratings`, data);
+  ): Promise<CreatedRating> => {
+    const response = await api.post<CreatedRating>(
+      `/ratings/${movieId}/ratings`,
+      data,
+    );
 
     return response.data;
   },
 
   // Update a rating
   updateRating: async (
-    movieId: string,
     ratingId: string,
     data: UpdateRating,
-  ): Promise<Ratings> => {
-    const response = await api.patch<Ratings>(
-      `/${movieId}/ratings/${ratingId}`,
+  ): Promise<UpdatedRating> => {
+    const response = await api.patch<UpdatedRating>(
+      `/ratings/${ratingId}`,
       data,
     );
 
@@ -34,7 +52,7 @@ export const ratingService = {
   },
 
   // Delete a rating
-  deleteRating: async (movieId: string, ratingId: string): Promise<void> => {
-    await api.delete(`/${movieId}/ratings/${ratingId}`);
+  deleteRating: async (ratingId: string): Promise<void> => {
+    await api.delete(`/ratings/${ratingId}`);
   },
 };
