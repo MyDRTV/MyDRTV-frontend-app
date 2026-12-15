@@ -1,5 +1,6 @@
-import { Text } from "react-native";
+import ProfileDetails from "@/features/profile/components/ProfileDetails";
 
-export default function Screen() {
-  return <Text>Profile</Text>;
+// Profil-route: viser den indloggede brugers profil.
+export default function ProfileScreen() {
+  return <ProfileDetails />;
 }

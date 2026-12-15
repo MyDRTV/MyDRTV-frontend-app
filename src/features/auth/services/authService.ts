@@ -8,6 +8,8 @@ export const authService = {
   login: async (data: LoginCredentials): Promise<void> => {
     const response = await api.post<LoginResponse>("/auth/login", data);
     await tokenStorage.setToken(response.data.access_token);
+    // user_pk gemmes, så profilen kan hente /users/:id (som cookien user_pk på web)
+    await tokenStorage.setUserPk(response.data.user_pk);
   },
 
   // Update user
@@ -27,5 +29,6 @@ export const authService = {
   // Logout
   logout: async (): Promise<void> => {
     await tokenStorage.removeToken();
+    await tokenStorage.removeUserPk();
   },
 };
