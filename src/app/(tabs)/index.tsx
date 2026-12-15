@@ -1,12 +1,16 @@
 import MovieCard from "@/features/movies/components/MovieCard";
+import GenreDropdown from "@/features/movies/components/GenreDropdown";
+import MovieSearch from "@/features/movies/components/MovieSearch";
 import { useMovies } from "@/features/movies/hooks/useMovies";
 import { useWatchlist } from "@/features/watchlist/hooks/useWatchlist";
 import { Link, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
-import { ActivityIndicator, FlatList, Text } from "react-native";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, FlatList, Text, View } from "react-native";
 
 export default function MoviesScreen() {
-  const { movies, hasError } = useMovies();
+  const [search, setSearch] = useState("");
+  const [genre, setGenre] = useState("");
+  const { movies, hasError } = useMovies(search, genre);
   const {
     watchlist,
     getWatchlist,
@@ -45,12 +49,24 @@ export default function MoviesScreen() {
         paddingVertical: 16,
         gap: 12,
       }}
+      // Søgning og genre ligger øverst i listen, så hele siden scroller samlet.
+      // paddingHorizontal 6 + listens 10 = samme kant som filmkortene.
       ListHeaderComponent={
-        hasWatchlistError ? (
-          <Text>Watchlist-status kunne ikke hentes. Prøv at logge ind igen.</Text>
-        ) : null
+        <View style={{ paddingHorizontal: 6, gap: 8 }}>
+          <MovieSearch onSearch={setSearch} />
+          <GenreDropdown selected={genre} onSelect={setGenre} />
+          {hasWatchlistError ? (
+            <Text>
+              Watchlist-status kunne ikke hentes. Prøv at logge ind igen.
+            </Text>
+          ) : null}
+        </View>
       }
-      ListEmptyComponent={<Text>Der er ingen film endnu.</Text>}
+      ListEmptyComponent={
+        <Text>
+          {search || genre ? "Ingen film fundet." : "Der er ingen film endnu."}
+        </Text>
+      }
       renderItem={({ item }) => (
         <MovieCard
           movie={item}
