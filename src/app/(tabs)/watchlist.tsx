@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useFocusEffect } from "expo-router";
-import MovieCard from "@/components/movies/MovieCard";
+import MovieCard from "@/features/movies/components/MovieCard";
 import { useWatchlist } from "@/features/watchlist/hooks/useWatchlist";
 import { ActivityIndicator, FlatList, Text } from "react-native";
 
@@ -9,7 +9,7 @@ export default function MoviesScreen() {
     watchlist,
     hasError,
     getWatchlist,
-    isLoading,
+    hasLoaded,
     removeFromWatchlist,
   } = useWatchlist();
 
@@ -22,7 +22,8 @@ export default function MoviesScreen() {
   if (hasError) {
     return <Text>Watchlisten kunne ikke hentes.</Text>;
   }
-  if (isLoading) return <ActivityIndicator accessibilityLabel="Henter film" />;
+  // Spinner kun første gang. Når watchlisten hentes igen ved fokus, bliver listen stående.
+  if (!hasLoaded) return <ActivityIndicator accessibilityLabel="Henter film" />;
 
   return (
     <FlatList

@@ -1,4 +1,4 @@
-import MovieCard from "@/components/movies/MovieCard";
+import MovieCard from "@/features/movies/components/MovieCard";
 import { useMovies } from "@/features/movies/hooks/useMovies";
 import { useWatchlist } from "@/features/watchlist/hooks/useWatchlist";
 import { Link, useFocusEffect } from "expo-router";
@@ -10,7 +10,6 @@ export default function MoviesScreen() {
   const {
     watchlist,
     getWatchlist,
-    isLoading: isWatchlistLoading,
     hasLoaded: hasWatchlistLoaded,
     hasError: hasWatchlistError,
     addToWatchlist,
@@ -31,7 +30,8 @@ export default function MoviesScreen() {
       </>
     );
   }
-  if (!movies || isWatchlistLoading) {
+  // Spinner kun første gang. Når watchlisten hentes igen ved fokus, bliver listen stående.
+  if (!movies || !hasWatchlistLoaded) {
     return <ActivityIndicator accessibilityLabel="Henter film" />;
   }
 
