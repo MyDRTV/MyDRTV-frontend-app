@@ -1,19 +1,96 @@
+import type { Movie } from "@/features/movies/types/movieTypes";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import React from "react";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
-import type { Movie } from "@/features/movies/types/movieTypes";
+import { useWatchlist } from "@/features/watchlist/hooks/useWatchlist";
+import type { WatchlistItem } from "@/features/watchlist/types/watchlistType";
 
-export default function MovieCard({ movie }: { movie: Movie }) {
-  const genre = movie.genres[0]?.genre_name;
+export default function MovieCard({
+  movie,
+  isSaved = false,
+  canToggleSaved = true,
+  onAdd,
+  onRemove,
+}: {
+  movie: Movie;
+  isSaved?: boolean;
+  canToggleSaved?: boolean;
+  onAdd?: (movieId: string) => Promise<WatchlistItem>;
+  onRemove?: (movieId: string) => Promise<void>;
+}) {
+  const genres = Array.isArray(movie.genres) ? movie.genres : [];
   const posterUrl = movie.movie_poster_url?.trim();
+
+  const [saved, setSaved] = React.useState(isSaved);
+  const [isTogglingSaved, setIsTogglingSaved] = React.useState(false);
+  const { addToWatchlist, removeFromWatchlist } = useWatchlist();
+
+  React.useEffect(() => {
+    setSaved(isSaved);
+  }, [isSaved]);
+
+  const handleToggleSaved = async () => {
+    if (isTogglingSaved || !canToggleSaved) return;
+
+    setIsTogglingSaved(true);
+    try {
+      if (saved) {
+        await (onRemove ?? removeFromWatchlist)(movie.movie_pk);
+      } else {
+        await (onAdd ?? addToWatchlist)(movie.movie_pk);
+      }
+
+      setSaved((current) => !current);
+    } catch {
+      Alert.alert(
+        saved ? "Kunne ikke fjerne filmen" : "Kunne ikke gemme filmen",
+        "Prøv igen senere.",
+      );
+    } finally {
+      setIsTogglingSaved(false);
+    }
+  };
 
   return (
     <View style={styles.column}>
-      <Link href={{ pathname: "/movies/[id]", params: { id: movie.movie_pk } }} asChild>
+      <Pressable
+        style={styles.icon}
+        onPress={handleToggleSaved}
+        disabled={isTogglingSaved || !canToggleSaved}
+        accessibilityRole="button"
+        accessibilityLabel={
+          canToggleSaved
+            ? saved
+              ? "Fjern fra watchlist"
+              : "Gem film"
+            : "Watchlist-status er ikke tilgængelig"
+        }
+        accessibilityState={{
+          selected: saved,
+          disabled: isTogglingSaved || !canToggleSaved,
+        }}
+      >
+        <MaterialIcons
+          name={saved ? "bookmark" : "bookmark-add"}
+          size={24}
+          color="black"
+        />
+      </Pressable>
+      <Link
+        href={{ pathname: "/movies/[id]", params: { id: movie.movie_pk } }}
+        asChild
+      >
         <Pressable style={styles.card} accessibilityLabel={movie.movie_title}>
           {posterUrl ? (
-            <Image source={{ uri: posterUrl }} contentFit="cover" recyclingKey={movie.movie_pk} style={styles.poster} />
+            <Image
+              source={{ uri: posterUrl }}
+              contentFit="cover"
+              recyclingKey={movie.movie_pk}
+              style={styles.poster}
+            />
           ) : (
             <View style={[styles.poster, styles.placeholder]}>
               <Text>Ingen plakat</Text>
@@ -21,7 +98,15 @@ export default function MovieCard({ movie }: { movie: Movie }) {
           )}
 
           <View style={styles.info}>
-            {genre ? <Text style={styles.genre}>{genre}</Text> : null}
+            {genres.length > 0 ? (
+              <View style={styles.genres}>
+                {genres.map((genre) => (
+                  <Text key={genre.genre_pk} style={styles.genre}>
+                    {genre.genre_name}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
             <Text style={styles.title} numberOfLines={2}>
               {movie.movie_title}
             </Text>
@@ -33,6 +118,15 @@ export default function MovieCard({ movie }: { movie: Movie }) {
 }
 
 const styles = StyleSheet.create({
+  icon: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 4,
+    position: "absolute",
+    top: 8,
+    right: 8,
+    zIndex: 1,
+  },
   column: {
     width: "50%",
     paddingHorizontal: 6,
@@ -56,6 +150,11 @@ const styles = StyleSheet.create({
   },
   info: {
     padding: 10,
+    gap: 4,
+  },
+  genres: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 4,
   },
   genre: {
