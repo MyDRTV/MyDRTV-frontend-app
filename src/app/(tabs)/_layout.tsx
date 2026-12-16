@@ -16,9 +16,9 @@ export default function TabLayout() {
         />
       )}
     >
-      <Tabs.Screen name="index" options={{ title: "Forside" }} />
-      <Tabs.Screen name="watchlist" options={{ title: "Min watchlist" }} />
-      <Tabs.Screen name="profile" options={{ title: "Min profil" }} />
+      <Tabs.Screen name="index" options={{ title: "Movies" }} />
+      <Tabs.Screen name="watchlist" options={{ title: "My watchlist" }} />
+      <Tabs.Screen name="profile" options={{ title: "My profile" }} />
     </Tabs>
   );
 }

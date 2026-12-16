@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // name: fanens navn i (tabs)/_layout.tsx. href: adressen, der bruges uden for fanerne.
 const menuItems = [
-  { name: "index", href: "/", title: "Forside" },
-  { name: "watchlist", href: "/watchlist", title: "Min watchlist" },
-  { name: "profile", href: "/profile", title: "Min profil" },
+  { name: "index", href: "/", title: "Movies" },
+  { name: "watchlist", href: "/watchlist", title: "My watchlist" },
+  { name: "profile", href: "/profile", title: "My profile" },
 ] as const;
 
 // Er punktet den side, man står på? Singleview (/movies/123) hører til Forside.

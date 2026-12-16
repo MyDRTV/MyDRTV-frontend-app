@@ -46,6 +46,7 @@ export default function MovieSearch({ onSearch }: Props) {
       <TextInput
         accessibilityLabel="Søg efter film"
         placeholder="Search movies..."
+        placeholderTextColor="#4B5563"
         value={query}
         onChangeText={handleChange}
         onSubmitEditing={handleSubmit}

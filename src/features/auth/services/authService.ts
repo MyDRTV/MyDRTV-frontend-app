@@ -29,6 +29,7 @@ export const authService = {
     await api.delete(`/users/${userId}`);
 
     await tokenStorage.removeToken();
+    await tokenStorage.removeUserPk();
   },
 
   // Logout

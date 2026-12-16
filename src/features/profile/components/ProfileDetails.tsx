@@ -1,6 +1,6 @@
 import { Link, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Button, StyleSheet, Text, View } from "react-native";
+import { Alert, Button, StyleSheet, Text, View } from "react-native";
 
 import { authService } from "@/features/auth/services/authService";
 import EditableField from "@/features/profile/components/EditableField";
@@ -52,6 +52,24 @@ export default function ProfileDetails() {
     setProfile({ ...profile!, user_email: email });
   }
 
+  // Sletter kontoen i backend (DELETE /users/:id) og sender brugeren til login.
+  async function deleteAccount() {
+    try {
+      await authService.deleteUser(profile!.user_pk);
+      router.replace("/login");
+    } catch {
+      Alert.alert("Could not delete account", "Please try again later.");
+    }
+  }
+
+  // Sletning kan ikke fortrydes, så brugeren skal bekræfte først.
+  function handleDeleteAccount() {
+    Alert.alert("Delete account", "Are you sure? Your account will be permanently deleted.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: deleteAccount },
+    ]);
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.card}>
@@ -60,7 +78,10 @@ export default function ProfileDetails() {
         <EditableField label="Password" value="" onSave={profileService.updatePassword} secret />
       </View>
 
-      <Button title="Log ud" onPress={handleLogout} />
+      <View style={styles.actions}>
+        <Button title="Log out" onPress={handleLogout} />
+        <Button title="Delete account" color="#C62828" onPress={handleDeleteAccount} />
+      </View>
     </View>
   );
 }
@@ -69,6 +90,9 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
     paddingTop: 32,
+    gap: 40,
+  },
+  actions: {
     gap: 40,
   },
   card: {
