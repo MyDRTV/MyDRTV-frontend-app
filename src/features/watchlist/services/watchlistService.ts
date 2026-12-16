@@ -1,25 +1,12 @@
-import { movieService } from "@/features/movies/services/movieService";
 import { api } from "@/services/api/client";
 import { WatchlistItem } from "@/features/watchlist/types/watchlistTypes";
 
 export const watchlistService = {
   // Hent brugerens watchlist
-  // /watchlist sender filmene uden gennemsnitlig rating, så den hentes fra /movies
-  // og flettes ind. Fejler /movies, vises watchlisten stadig, bare uden rating.
+  // Backend sender hver film med genrer og gennemsnitlig rating (averageRating).
   getWatchlist: async (): Promise<WatchlistItem[]> => {
-    const [response, movies] = await Promise.all([
-      api.get<WatchlistItem[]>("/watchlist"),
-      movieService.getMovies().catch(() => []),
-    ]);
-
-    const ratings = new Map(
-      movies.map((movie) => [movie.movie_pk, movie.averageRating]),
-    );
-
-    return response.data.map((item) => ({
-      ...item,
-      movie: { ...item.movie, averageRating: ratings.get(item.movie_fk) },
-    }));
+    const response = await api.get<WatchlistItem[]>("/watchlist");
+    return response.data;
   },
 
   // Tilføj film til watchlist

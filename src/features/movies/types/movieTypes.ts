@@ -13,8 +13,17 @@ export type Movie = {
 
   // Gennemsnitlig rating fra backend
   // Null betyder, at filmen endnu ikke har ratings.
-  // Mangler på film fra /watchlist; watchlistService fletter den ind fra /movies.
+  // Valgfri, så kortet ikke crasher, hvis et svar kommer uden rating.
   averageRating?: number | null;
+};
+
+// Svar fra backend, når film sendes i sider.
+export type PaginatedMovies = {
+  data: Movie[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 };
 
 export type MovieDetailsResult =

@@ -1,14 +1,27 @@
 import { isAxiosError } from "axios";
 import { api } from "@/services/api/client";
-import { Genre, Movie, MovieDetailsResult } from "@/features/movies/types/movieTypes";
+import {
+  Genre,
+  Movie,
+  MovieDetailsResult,
+  PaginatedMovies,
+} from "@/features/movies/types/movieTypes";
+
+// /movies og /movies/filter-by-genre svarer med en side: { data, total, page, limit, totalPages }.
+// /movies/search-by-title svarer med en ren liste. toMovies giver altid listen af film.
+type MovieListResponse = Movie[] | PaginatedMovies;
+
+function toMovies(response: MovieListResponse): Movie[] {
+  return Array.isArray(response) ? response : response.data;
+}
 
 export const movieService = {
   // ------------------ GET ALL MOVIES ------------------ //
 
   getMovies: async (): Promise<Movie[]> => {
-    const response = await api.get<Movie[]>("/movies");
+    const response = await api.get<MovieListResponse>("/movies");
 
-    return response.data;
+    return toMovies(response.data);
   },
 
   // ------------------ SEARCH MOVIES BY TITLE ------------------ //
@@ -33,11 +46,11 @@ export const movieService = {
 
   filterMovieByGenre: async (genreName: string): Promise<Movie[]> => {
     try {
-      const response = await api.get<Movie[]>(
+      const response = await api.get<MovieListResponse>(
         `/movies/filter-by-genre/${encodeURIComponent(genreName)}`,
       );
 
-      return response.data;
+      return toMovies(response.data);
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 404) {
         return [];

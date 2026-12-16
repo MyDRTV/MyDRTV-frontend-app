@@ -250,10 +250,10 @@ Alle endpoints ligger i backenden. På serveren ligger de under `/api`. Alt undt
 
 | Metode | Sti | Adgang | Beskrivelse |
 |---|---|---|---|
-| GET | `/movies` | user, admin | Alle film med genrer og gennemsnitlig rating |
-| GET | `/movies/:id` | user, admin | Én film |
-| GET | `/movies/search-by-title/:title` | user, admin | Søger på titel |
-| GET | `/movies/filter-by-genre/:genre` | user, admin | Film i en genre |
+| GET | `/movies` | user, admin | Film med genrer og gennemsnitlig rating. Svarer med én side: `data`, `total`, `page`, `limit`, `totalPages` (20 film pr. side) |
+| GET | `/movies/:id` | user, admin | Én film med genrer og gennemsnitlig rating |
+| GET | `/movies/search-by-title/:title` | user, admin | Søger på titel. Svarer med en liste |
+| GET | `/movies/filter-by-genre/:genre` | user, admin | Film i en genre. Svarer med én side ligesom `/movies` |
 | POST | `/movies` | admin | Opretter en film |
 | PATCH | `/movies/:id` | admin | Retter en film |
 | DELETE | `/movies/:id` | admin | Sletter en film |
@@ -272,7 +272,7 @@ Alle endpoints ligger i backenden. På serveren ligger de under `/api`. Alt undt
 
 | Metode | Sti | Adgang | Beskrivelse |
 |---|---|---|---|
-| GET | `/watchlist` | user | Den indloggede brugers watchlist med film og genrer |
+| GET | `/watchlist` | user | Den indloggede brugers watchlist. Hver film har genrer og gennemsnitlig rating |
 | POST | `/watchlist` | user | Tilføjer en film. Body: `moviePk` |
 | DELETE | `/watchlist/:movieId` | user | Fjerner en film fra watchlisten |
 
@@ -284,10 +284,7 @@ Alle endpoints ligger i backenden. På serveren ligger de under `/api`. Alt undt
 | POST | `/genres` | admin | Opretter en genre |
 | DELETE | `/genres/:id` | admin | Sletter en genre |
 
-**To ting, appen arbejder uden om:**
-
-- `/genres` er kun for admin. Appen bygger derfor sin genreliste ud fra de genrer, der står på filmene fra `/movies`.
-- `/watchlist` sender filmene uden gennemsnitlig rating. Appen henter derfor også `/movies` og fletter ratingen ind.
+`/genres` er kun for admin. Appen bygger derfor sin genreliste ud fra de genrer, der står på filmene fra `/movies`.
 
 ## 7. User og roles
 
