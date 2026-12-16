@@ -121,19 +121,21 @@ export default function MovieCard({
               {movie.movie_title}
             </Text>
 
-            {/* Average rating */}
-            <View style={styles.ratingContainer}>
-              {movie.averageRating !== null ? (
-                <>
-                  <MaterialIcons name="star" size={17} color="#F5B544" />
-                  <Text style={styles.rating}>
-                    {movie.averageRating.toFixed(1)}
-                  </Text>
-                </>
-              ) : (
-                <Text style={styles.noRating}>Ingen bedømmelser</Text>
-              )}
-            </View>
+            {/* Average rating. Vises ikke, når backend ikke har sendt en rating med (watchlisten). */}
+            {movie.averageRating !== undefined && (
+              <View style={styles.ratingContainer}>
+                {movie.averageRating !== null ? (
+                  <>
+                    <MaterialIcons name="star" size={17} color="#F5B544" />
+                    <Text style={styles.rating}>
+                      {movie.averageRating.toFixed(1)}
+                    </Text>
+                  </>
+                ) : (
+                  <Text style={styles.noRating}>No rating</Text>
+                )}
+              </View>
+            )}
           </View>
         </Pressable>
       </Link>
