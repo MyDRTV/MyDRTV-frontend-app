@@ -36,7 +36,7 @@ export default function GenreDropdown({ selected, onSelect }: Props) {
       <Pressable
         onPress={() => setIsOpen((open) => !open)}
         accessibilityRole="button"
-        accessibilityLabel="Vælg genre"
+        accessibilityLabel="Choose genre"
         accessibilityState={{ expanded: isOpen }}
         style={styles.button}
       >

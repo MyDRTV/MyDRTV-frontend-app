@@ -51,8 +51,8 @@ export default function MovieCard({
       setSaved((current) => !current);
     } catch {
       Alert.alert(
-        saved ? "Kunne ikke fjerne filmen" : "Kunne ikke gemme filmen",
-        "Prøv igen senere.",
+        saved ? "Could not remove the movie" : "Could not save the movie",
+        "Please try again later.",
       );
     } finally {
       setIsTogglingSaved(false);
@@ -69,9 +69,9 @@ export default function MovieCard({
         accessibilityLabel={
           canToggleSaved
             ? saved
-              ? "Fjern fra watchlist"
-              : "Gem film"
-            : "Watchlist-status er ikke tilgængelig"
+              ? "Remove from watchlist"
+              : "Save movie"
+            : "Watchlist status is unavailable"
         }
         accessibilityState={{
           selected: saved,
@@ -102,7 +102,7 @@ export default function MovieCard({
             />
           ) : (
             <View style={[styles.poster, styles.placeholder]}>
-              <Text>Ingen plakat</Text>
+              <Text>No poster</Text>
             </View>
           )}
 

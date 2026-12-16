@@ -19,13 +19,13 @@ export default function ProfileDetails() {
   if (hasError) {
     return (
       <View style={styles.container}>
-        <Text>Profilen kunne ikke hentes.</Text>
-        <Link href="/login">Log ind</Link>
+        <Text>Could not load your profile.</Text>
+        <Link href="/login">Log in</Link>
       </View>
     );
   }
 
-  if (!profile) return <Text style={styles.container}>Henter profil…</Text>;
+  if (!profile) return <Text style={styles.container}>Loading profile…</Text>;
 
   // Sletter kontoen i backend (DELETE /users/:id) og sender brugeren til login.
   async function deleteAccount() {

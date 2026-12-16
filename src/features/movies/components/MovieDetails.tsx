@@ -42,7 +42,7 @@ export default function MovieDetails({ id }: { id: string }) {
       <Stack.Screen options={{ title }} />
       {!result && (
         <ActivityIndicator
-          accessibilityLabel="Henter film"
+          accessibilityLabel="Loading movie"
           style={styles.loading}
         />
       )}
@@ -51,15 +51,15 @@ export default function MovieDetails({ id }: { id: string }) {
         <MovieInfo key={result.movie.movie_pk} movie={result.movie} />
       )}
       {result?.status === "not-found" && (
-        <Text style={styles.message}>Filmen findes ikke.</Text>
+        <Text style={styles.message}>Movie not found.</Text>
       )}
       {result?.status === "error" && (
-        <Text style={styles.message}>Filmen kunne ikke hentes.</Text>
+        <Text style={styles.message}>Could not load the movie.</Text>
       )}
       {result?.status === "unauthorized" && (
         <View style={styles.messageBox}>
-          <Text>Du skal være logget ind for at se filmen.</Text>
-          <Link href="/login">Log ind</Link>
+          <Text>You need to be logged in to see the movie.</Text>
+          <Link href="/login">Log in</Link>
         </View>
       )}
     </>
@@ -97,7 +97,7 @@ function MovieInfo({ movie }: { movie: Movie }) {
           setRating(userRating?.rating ?? 0);
         }
       } catch (error: unknown) {
-        console.error("Rating-API fejl", error);
+        console.error("Rating API error", error);
         if (active) setRatingLoadError(true);
       } finally {
         if (active) setIsLoadingRating(false);
@@ -118,7 +118,7 @@ function MovieInfo({ movie }: { movie: Movie }) {
     try {
       const userPk = await tokenStorage.getUserPk();
       if (!userPk) {
-        Alert.alert("Log ind", "Du skal være logget ind for at bedømme filmen.");
+        Alert.alert("Log in", "You need to be logged in to rate the movie.");
         return;
       }
 
@@ -139,8 +139,8 @@ function MovieInfo({ movie }: { movie: Movie }) {
 
       setRating(nextRating);
     } catch (error: unknown) {
-      console.error("Rating-API fejl", error);
-      Alert.alert("Kunne ikke gemme bedømmelsen", "Prøv igen senere.");
+      console.error("Rating API error", error);
+      Alert.alert("Could not save your rating", "Please try again later.");
     } finally {
       setIsSavingRating(false);
     }
@@ -161,7 +161,7 @@ function MovieInfo({ movie }: { movie: Movie }) {
         />
       ) : (
         <View style={[styles.poster, styles.placeholder]}>
-          <Text>Ingen plakat</Text>
+          <Text>No poster</Text>
         </View>
       )}
 
@@ -191,8 +191,8 @@ function MovieInfo({ movie }: { movie: Movie }) {
                 isLoadingRating || ratingLoadError || isSavingRating
               }
               accessibilityRole="button"
-              accessibilityLabel={`Bedøm ${index + 1} ${
-                index === 0 ? "stjerne" : "stjerner"
+              accessibilityLabel={`Rate ${index + 1} ${
+                index === 0 ? "star" : "stars"
               }`}
               accessibilityState={{
                 selected,
@@ -211,7 +211,7 @@ function MovieInfo({ movie }: { movie: Movie }) {
       </View>
       {ratingLoadError ? (
         <Text style={styles.message}>
-          Din rating kunne ikke hentes. Prøv igen senere.
+          Could not load your rating. Please try again later.
         </Text>
       ) : null}
 

@@ -27,13 +27,13 @@ export function useWatchlist() {
       return item;
     } catch (error: unknown) {
       if (isAxiosError(error)) {
-        console.error("Watchlist-API fejl", {
+        console.error("Watchlist API error", {
           status: error.response?.status,
           response: error.response?.data,
           message: error.message,
         });
       } else {
-        console.error("Watchlist-API fejl", error);
+        console.error("Watchlist API error", error);
       }
 
       setHasError(true);
@@ -53,13 +53,13 @@ export function useWatchlist() {
       setWatchlist(items);
     } catch (error: unknown) {
       if (isAxiosError(error)) {
-        console.error("Watchlist-API fejl", {
+        console.error("Watchlist API error", {
           status: error.response?.status,
           response: error.response?.data,
           message: error.message,
         });
       } else {
-        console.error("Watchlist-API fejl", error);
+        console.error("Watchlist API error", error);
       }
 
       setHasError(true);
@@ -81,13 +81,13 @@ export function useWatchlist() {
         );
       } catch (error: unknown) {
         if (isAxiosError(error)) {
-          console.error("Watchlist-API fejl", {
+          console.error("Watchlist API error", {
             status: error.response?.status,
             response: error.response?.data,
             message: error.message,
           });
         } else {
-          console.error("Watchlist-API fejl", error);
+          console.error("Watchlist API error", error);
         }
 
         throw error;

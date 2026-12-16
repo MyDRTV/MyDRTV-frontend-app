@@ -27,7 +27,7 @@ export default function EditableField({ label, value, onSave, secret }: Props) {
       await onSave(draft.trim());
       setIsEditing(false);
     } catch {
-      setError("Kunne ikke gemme. Tjek at det er udfyldt korrekt.");
+      setError("Could not save. Check that it is filled in correctly.");
     }
   }
 
@@ -38,7 +38,7 @@ export default function EditableField({ label, value, onSave, secret }: Props) {
           <Text style={styles.label}>{label}: </Text>
           {secret ? "••••••••" : value}
         </Text>
-        <Pressable onPress={startEditing} accessibilityLabel={`Rediger ${label}`}>
+        <Pressable onPress={startEditing} accessibilityLabel={`Edit ${label}`}>
           <Feather name="edit" size={24} color="black" />
         </Pressable>
       </View>
@@ -59,8 +59,8 @@ export default function EditableField({ label, value, onSave, secret }: Props) {
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.row}>
-        <Button title="Annuller" onPress={() => setIsEditing(false)} />
-        <Button title="Gem" onPress={handleSave} />
+        <Button title="Cancel" onPress={() => setIsEditing(false)} />
+        <Button title="Save" onPress={handleSave} />
       </View>
     </View>
   );

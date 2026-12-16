@@ -21,7 +21,7 @@ export default function LoginForm() {
       await authService.login({ email: email.trim(), password });
       router.replace("/");
     } catch (error) {
-      setErrorMessage(isAxiosError(error) && error.response?.status === 401 ? "Forkert e-mail eller adgangskode." : "Login mislykkedes. Prøv igen.");
+      setErrorMessage(isAxiosError(error) && error.response?.status === 401 ? "Wrong email or password." : "Login failed. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -30,25 +30,25 @@ export default function LoginForm() {
   return (
     <View style={styles.container}>
       <Text accessibilityRole="header" style={styles.title}>
-        Login
+        Log in
       </Text>
       <View style={styles.field}>
-        <Text>E-mail</Text>
-        <TextInput accessibilityLabel="E-mail" placeholder="Indtast din e-mail" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={styles.input} />
+        <Text>Email</Text>
+        <TextInput accessibilityLabel="Email" placeholder="Enter your email" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={styles.input} />
       </View>
       <View style={styles.field}>
-        <Text>Adgangskode</Text>
-        <TextInput accessibilityLabel="Adgangskode" placeholder="Indtast din adgangskode" secureTextEntry value={password} onChangeText={setPassword} style={styles.input} />
+        <Text>Password</Text>
+        <TextInput accessibilityLabel="Password" placeholder="Enter your password" secureTextEntry value={password} onChangeText={setPassword} style={styles.input} />
       </View>
 
       {errorMessage ? <Text>{errorMessage}</Text> : null}
-      <Button title={isSubmitting ? "Logger ind…" : "Log ind"} disabled={isSubmitting || !email.trim() || !password} onPress={handleLogin} />
+      <Button title={isSubmitting ? "Logging in…" : "Log in"} disabled={isSubmitting || !email.trim() || !password} onPress={handleLogin} />
 
       {/* replace: login bliver ikke liggende bagved, så man ikke kan gå tilbage */}
       <Text style={{ textAlign: "center" }}>
-        Har du ikke en bruger?{" "}
+        No account yet?{" "}
         <Link href="/signup" replace style={{ textDecorationLine: "underline" }}>
-          Signup
+          Sign up
         </Link>
       </Text>
     </View>

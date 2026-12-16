@@ -7,16 +7,16 @@ import { authService } from "@/features/auth/services/authService";
 
 // Oversætter en fejl fra backend til en besked, brugeren kan læse.
 function toErrorMessage(error: unknown): string {
-  if (!isAxiosError(error)) return "Oprettelsen mislykkedes. Prøv igen.";
+  if (!isAxiosError(error)) return "Sign up failed. Please try again.";
 
   const status = error.response?.status;
   const message = error.response?.data?.message;
 
   // 409: brugernavn eller email er optaget. 400: validering fejlede, fx for kort adgangskode.
   if (status === 409 || status === 400) {
-    return Array.isArray(message) ? message[0] : (message ?? "Tjek dine oplysninger.");
+    return Array.isArray(message) ? message[0] : (message ?? "Please check your details.");
   }
-  return "Oprettelsen mislykkedes. Prøv igen.";
+  return "Sign up failed. Please try again.";
 }
 
 // Signupformular. Vises af ruten src/app/(auth)/signup.tsx.
@@ -47,28 +47,28 @@ export default function SignupForm() {
   return (
     <View style={styles.container}>
       <Text accessibilityRole="header" style={styles.title}>
-        Signup
+        Sign up
       </Text>
       <View style={styles.field}>
-        <Text>Brugernavn</Text>
-        <TextInput accessibilityLabel="Brugernavn" placeholder="Vælg et brugernavn" autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} style={styles.input} />
+        <Text>Username</Text>
+        <TextInput accessibilityLabel="Username" placeholder="Choose a username" autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} style={styles.input} />
       </View>
       <View style={styles.field}>
-        <Text>E-mail</Text>
-        <TextInput accessibilityLabel="E-mail" placeholder="Indtast din e-mail" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={styles.input} />
+        <Text>Email</Text>
+        <TextInput accessibilityLabel="Email" placeholder="Enter your email" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={styles.input} />
       </View>
       <View style={styles.field}>
-        <Text>Adgangskode</Text>
-        <TextInput accessibilityLabel="Adgangskode" placeholder="Mindst 8 tegn" secureTextEntry value={password} onChangeText={setPassword} style={styles.input} />
+        <Text>Password</Text>
+        <TextInput accessibilityLabel="Password" placeholder="At least 8 characters" secureTextEntry value={password} onChangeText={setPassword} style={styles.input} />
       </View>
 
       {errorMessage ? <Text>{errorMessage}</Text> : null}
-      <Button title={isSubmitting ? "Opretter…" : "Opret bruger"} disabled={isSubmitting || !username.trim() || !email.trim() || !password} onPress={handleSignup} />
+      <Button title={isSubmitting ? "Creating account…" : "Create account"} disabled={isSubmitting || !username.trim() || !email.trim() || !password} onPress={handleSignup} />
 
       <Text style={{ textAlign: "center" }}>
-        Har du allerede en bruger?{" "}
+        Already have an account?{" "}
         <Link href="/login" replace style={{ textDecorationLine: "underline" }}>
-          Log ind
+          Log in
         </Link>
       </Text>
     </View>

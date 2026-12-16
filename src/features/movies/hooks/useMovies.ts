@@ -54,9 +54,9 @@ export function useMovies(search = "", genre = "") {
         })
         .catch((error: unknown) => {
           if (isAxiosError(error)) {
-            console.warn("Film-API", error.response?.status ?? error.message);
+            console.warn("Movie API", error.response?.status ?? error.message);
           } else {
-            console.warn("Film-API", error);
+            console.warn("Movie API", error);
           }
 
           if (active) {

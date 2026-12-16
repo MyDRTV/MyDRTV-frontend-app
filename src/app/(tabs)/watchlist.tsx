@@ -20,10 +20,10 @@ export default function WatchlistScreen() {
   );
 
   if (hasError) {
-    return <Text>Watchlisten kunne ikke hentes.</Text>;
+    return <Text>Could not load your watchlist.</Text>;
   }
   // Spinner kun første gang. Når watchlisten hentes igen ved fokus, bliver listen stående.
-  if (!hasLoaded) return <ActivityIndicator accessibilityLabel="Henter film" />;
+  if (!hasLoaded) return <ActivityIndicator accessibilityLabel="Loading movies" />;
 
   return (
     <FlatList
@@ -35,7 +35,7 @@ export default function WatchlistScreen() {
         paddingVertical: 16,
         gap: 12,
       }}
-      ListEmptyComponent={<Text>Der er ingen film endnu.</Text>}
+      ListEmptyComponent={<Text>No movies yet.</Text>}
       renderItem={({ item }) => (
         <MovieCard
           movie={item.movie}

@@ -44,7 +44,7 @@ export default function MovieSearch({ onSearch }: Props) {
     <View style={styles.field}>
       <Feather name="search" size={18} color="#575D66" />
       <TextInput
-        accessibilityLabel="Søg efter film"
+        accessibilityLabel="Search for movies"
         placeholder="Search movies..."
         placeholderTextColor="#4B5563"
         value={query}
@@ -58,7 +58,7 @@ export default function MovieSearch({ onSearch }: Props) {
       {query ? (
         <Pressable
           onPress={clearSearch}
-          accessibilityLabel="Ryd søgning og vis alle film"
+          accessibilityLabel="Clear search and show all movies"
           hitSlop={8}
         >
           <Feather name="x" size={18} color="#575D66" />

@@ -29,14 +29,14 @@ export default function MoviesScreen() {
   if (hasError) {
     return (
       <>
-        <Text>Filmene kunne ikke hentes.</Text>
-        <Link href="/login">Log ind</Link>
+        <Text>Could not load movies.</Text>
+        <Link href="/login">Log in</Link>
       </>
     );
   }
   // Spinner kun første gang. Når watchlisten hentes igen ved fokus, bliver listen stående.
   if (!movies || !hasWatchlistLoaded) {
-    return <ActivityIndicator accessibilityLabel="Henter film" />;
+    return <ActivityIndicator accessibilityLabel="Loading movies" />;
   }
 
   return (
@@ -57,14 +57,14 @@ export default function MoviesScreen() {
           <GenreDropdown selected={genre} onSelect={setGenre} />
           {hasWatchlistError ? (
             <Text>
-              Watchlist-status kunne ikke hentes. Prøv at logge ind igen.
+              Could not load watchlist status. Try logging in again.
             </Text>
           ) : null}
         </View>
       }
       ListEmptyComponent={
         <Text>
-          {search || genre ? "Ingen film fundet." : "Der er ingen film endnu."}
+          {search || genre ? "No movies found." : "No movies yet."}
         </Text>
       }
       renderItem={({ item }) => (

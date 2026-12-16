@@ -94,7 +94,7 @@ export const movieService = {
         return { status: "unauthorized" };
       }
 
-      console.warn("Film-API", httpStatus ?? error);
+      console.warn("Movie API", httpStatus ?? error);
 
       return { status: "error" };
     }
