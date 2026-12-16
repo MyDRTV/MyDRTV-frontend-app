@@ -1,12 +1,11 @@
 import type { Movie } from "@/features/movies/types/movieTypes";
+import { useWatchlist } from "@/features/watchlist/hooks/useWatchlist";
+import type { WatchlistItem } from "@/features/watchlist/types/watchlistType";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import React from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-
-import { useWatchlist } from "@/features/watchlist/hooks/useWatchlist";
-import type { WatchlistItem } from "@/features/watchlist/types/watchlistType";
 
 export default function MovieCard({
   movie,
@@ -26,6 +25,7 @@ export default function MovieCard({
 
   const [saved, setSaved] = React.useState(isSaved);
   const [isTogglingSaved, setIsTogglingSaved] = React.useState(false);
+
   const { addToWatchlist, removeFromWatchlist } = useWatchlist();
 
   React.useEffect(() => {
@@ -36,6 +36,7 @@ export default function MovieCard({
     if (isTogglingSaved || !canToggleSaved) return;
 
     setIsTogglingSaved(true);
+
     try {
       if (saved) {
         await (onRemove ?? removeFromWatchlist)(movie.movie_pk);
@@ -79,8 +80,12 @@ export default function MovieCard({
           color="black"
         />
       </Pressable>
+
       <Link
-        href={{ pathname: "/movies/[id]", params: { id: movie.movie_pk } }}
+        href={{
+          pathname: "/movies/[id]",
+          params: { id: movie.movie_pk },
+        }}
         asChild
       >
         <Pressable style={styles.card} accessibilityLabel={movie.movie_title}>
@@ -107,9 +112,24 @@ export default function MovieCard({
                 ))}
               </View>
             ) : null}
+
             <Text style={styles.title} numberOfLines={2}>
               {movie.movie_title}
             </Text>
+
+            {/* Average rating */}
+            <View style={styles.ratingContainer}>
+              {movie.averageRating !== null ? (
+                <>
+                  <MaterialIcons name="star" size={17} color="#F5B544" />
+                  <Text style={styles.rating}>
+                    {movie.averageRating.toFixed(1)}
+                  </Text>
+                </>
+              ) : (
+                <Text style={styles.noRating}>Ingen bedømmelser</Text>
+              )}
+            </View>
           </View>
         </Pressable>
       </Link>
@@ -165,5 +185,20 @@ const styles = StyleSheet.create({
     color: "#171A20",
     fontSize: 16,
     fontWeight: "700",
+  },
+  ratingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 2,
+  },
+  rating: {
+    color: "#171A20",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  noRating: {
+    color: "#858B94",
+    fontSize: 12,
   },
 });

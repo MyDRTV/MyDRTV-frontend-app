@@ -4,37 +4,53 @@ import { isAxiosError } from "axios";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
+// ------------------ FETCH MOVIES ------------------ //
+
 // Henter film ud fra søgning og genre:
-// - søgning: søg på titel (og er der også valgt genre, frasorteres andre genrer)
-// - kun genre: filtrér på genre i backend
-// - ingen af dem: alle film
+// - søgning: søg på titel
+// - søgning + genre: filtrerer søgeresultaterne på genre
+// - kun genre: filtrerer film i backend
+// - ingen filtre: henter alle film
+
 async function fetchMovies(search: string, genre: string): Promise<Movie[]> {
   if (search) {
     const results = await movieService.searchMovieByTitle(search);
-    if (!genre) return results;
+
+    if (!genre) {
+      return results;
+    }
+
     return results.filter((movie) =>
       movie.genres?.some((movieGenre) => movieGenre.genre_name === genre),
     );
   }
-  if (genre) return movieService.filterMovieByGenre(genre);
+
+  if (genre) {
+    return movieService.filterMovieByGenre(genre);
+  }
+
   return movieService.getMovies();
 }
 
+// ------------------ USE MOVIES HOOK ------------------ //
+
 export function useMovies(search = "", genre = "") {
-  //------------------ GET ALL MOVIES / SEARCH / FILTER ------------------- //
   const [movies, setMovies] = useState<Movie[]>();
   const [hasError, setHasError] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
+
       setHasError(false);
 
       const request = fetchMovies(search.trim(), genre);
 
       request
         .then((result) => {
-          if (active) setMovies(result);
+          if (active) {
+            setMovies(result);
+          }
         })
         .catch((error: unknown) => {
           if (isAxiosError(error)) {
@@ -43,7 +59,9 @@ export function useMovies(search = "", genre = "") {
             console.warn("Film-API", error);
           }
 
-          if (active) setHasError(true);
+          if (active) {
+            setHasError(true);
+          }
         });
 
       return () => {
@@ -52,5 +70,8 @@ export function useMovies(search = "", genre = "") {
     }, [search, genre]),
   );
 
-  return { movies, hasError };
+  return {
+    movies,
+    hasError,
+  };
 }
