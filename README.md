@@ -81,6 +81,21 @@ Scan QR-koden i terminalen med telefonens kamera (iOS) eller i Expo Go (Android)
 
 Opret en bruger under **Sign up**, eller log ind med en eksisterende. Appen taler med den deployede backend, så du behøver ikke starte andet.
 
+### Appen i browseren med Expo Hosting
+
+Webversionen bruger Expo Routers `server`-output. Browseren kalder Expo-serverens API-rute, som videresender kald til NestJS. Login-tokenet gemmes i en HttpOnly-cookie, og iOS og Android bruger fortsat SecureStore.
+
+Sæt `MYDRTV_API_URL` til NestJS-API'ets adresse, inklusive `/api` hvis nginx bruger det præfiks. Expo Hosting bruger Hetzners DNS-navn `http://static.6.252.62.46.clients.your-server.de/api`, som peger på `46.62.252.6`. Forbindelsen fra Expo-serveren til Hetzner er ukrypteret. Til lokal udvikling kan variablen sættes til `http://127.0.0.1:3000` i `.env.local`, når backend og Expo kører på samme maskine.
+
+Tilføj `MYDRTV_API_URL` i Expo-projektets `preview`-miljø, og kør:
+
+```bash
+npx expo export --platform web
+npx eas-cli@latest deploy --environment preview
+```
+
+Du kan teste eksporten lokalt med `npx expo serve`.
+
 ## 3. Hvordan kan jeg få en lokal kopi?
 
 Læg de tre repos ved siden af hinanden i samme mappe:

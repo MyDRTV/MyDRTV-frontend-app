@@ -5,7 +5,8 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import React from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { showAlert } from "@/services/dialogs";
 
 export default function MovieCard({
   movie,
@@ -50,7 +51,7 @@ export default function MovieCard({
 
       setSaved((current) => !current);
     } catch {
-      Alert.alert(
+      showAlert(
         saved ? "Could not remove the movie" : "Could not save the movie",
         "Please try again later.",
       );

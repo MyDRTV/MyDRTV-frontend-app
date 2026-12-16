@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import { api } from "@/services/api/client";
 import { LoginCredentials, LoginResponse, SignupInput } from "@/features/auth/types/authTypes";
 
@@ -12,6 +14,8 @@ export const authService = {
   // Login
   login: async (data: LoginCredentials): Promise<void> => {
     const response = await api.post<LoginResponse>("/auth/login", data);
+    if (Platform.OS === "web") return;
+
     await tokenStorage.setToken(response.data.access_token);
     // user_pk gemmes, så profilen kan hente /users/:id (som cookien user_pk på web)
     await tokenStorage.setUserPk(response.data.user_pk);
@@ -20,6 +24,7 @@ export const authService = {
   // Delete user
   deleteUser: async (userId: string): Promise<void> => {
     await api.delete(`/users/${userId}`);
+    if (Platform.OS === "web") return;
 
     await tokenStorage.removeToken();
     await tokenStorage.removeUserPk();
@@ -27,6 +32,11 @@ export const authService = {
 
   // Logout
   logout: async (): Promise<void> => {
+    if (Platform.OS === "web") {
+      await api.post("/auth/logout");
+      return;
+    }
+
     await tokenStorage.removeToken();
     await tokenStorage.removeUserPk();
   },

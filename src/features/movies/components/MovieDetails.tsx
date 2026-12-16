@@ -9,9 +9,10 @@ import { Image } from "expo-image";
 import { Link, Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import { tokenStorage } from "@/services/storage/tokenStorage";
+import { showAlert } from "@/services/dialogs";
 import {
-  Alert,
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -87,8 +88,7 @@ function MovieInfo({ movie }: { movie: Movie }) {
 
     const loadRating = async () => {
       try {
-        const userPk = await tokenStorage.getUserPk();
-        if (!userPk) return;
+        if (Platform.OS !== "web" && !(await tokenStorage.getUserPk())) return;
 
         const userRating = await getMyRating(movie.movie_pk);
 
@@ -116,9 +116,8 @@ function MovieInfo({ movie }: { movie: Movie }) {
 
     setIsSavingRating(true);
     try {
-      const userPk = await tokenStorage.getUserPk();
-      if (!userPk) {
-        Alert.alert("Log in", "You need to be logged in to rate the movie.");
+      if (Platform.OS !== "web" && !(await tokenStorage.getUserPk())) {
+        showAlert("Log in", "You need to be logged in to rate the movie.");
         return;
       }
 
@@ -140,7 +139,7 @@ function MovieInfo({ movie }: { movie: Movie }) {
       setRating(nextRating);
     } catch (error: unknown) {
       console.error("Rating API error", error);
-      Alert.alert("Could not save your rating", "Please try again later.");
+      showAlert("Could not save your rating", "Please try again later.");
     } finally {
       setIsSavingRating(false);
     }

@@ -1,10 +1,11 @@
 import { Link, useRouter } from "expo-router";
-import { Alert, Button, StyleSheet, Text, View } from "react-native";
+import { Button, StyleSheet, Text, View } from "react-native";
 
 import { authService } from "@/features/auth/services/authService";
 import EditableField from "@/features/profile/components/EditableField";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { profileService } from "@/features/profile/services/profileService";
+import { confirmDeletion, showAlert } from "@/services/dialogs";
 
 // Viser den indloggede brugers oplysninger, som kan redigeres.
 export default function ProfileDetails() {
@@ -12,8 +13,12 @@ export default function ProfileDetails() {
   const { profile, hasError, saveName, saveEmail } = useProfile();
 
   async function handleLogout() {
-    await authService.logout();
-    router.replace("/login");
+    try {
+      await authService.logout();
+      router.replace("/login");
+    } catch {
+      showAlert("Could not log out", "Please try again later.");
+    }
   }
 
   if (hasError) {
@@ -33,16 +38,13 @@ export default function ProfileDetails() {
       await authService.deleteUser(profile!.user_pk);
       router.replace("/login");
     } catch {
-      Alert.alert("Could not delete account", "Please try again later.");
+      showAlert("Could not delete account", "Please try again later.");
     }
   }
 
   // Sletning kan ikke fortrydes, så brugeren skal bekræfte først.
   function handleDeleteAccount() {
-    Alert.alert("Delete account", "Are you sure? Your account will be permanently deleted.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: deleteAccount },
-    ]);
+    confirmDeletion("Delete account", "Are you sure? Your account will be permanently deleted.", deleteAccount);
   }
 
   return (
