@@ -8,7 +8,7 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Image } from "expo-image";
 import { Link, Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { tokenStorage } from "@/global/services/storage/tokenStorage";
+import { tokenStorage } from "@/services/storage/tokenStorage";
 import {
   Alert,
   ActivityIndicator,
@@ -46,7 +46,10 @@ export default function MovieDetails({ id }: { id: string }) {
           style={styles.loading}
         />
       )}
-      {result?.status === "found" && <MovieInfo movie={result.movie} />}
+      {/* key: en ny film giver en ny MovieInfo, så rating-state starter forfra. */}
+      {result?.status === "found" && (
+        <MovieInfo key={result.movie.movie_pk} movie={result.movie} />
+      )}
       {result?.status === "not-found" && (
         <Text style={styles.message}>Filmen findes ikke.</Text>
       )}
@@ -81,10 +84,6 @@ function MovieInfo({ movie }: { movie: Movie }) {
 
   useEffect(() => {
     let active = true;
-    setIsLoadingRating(true);
-    setRatingLoadError(false);
-    setRating(0);
-    setRatingId(undefined);
 
     const loadRating = async () => {
       try {

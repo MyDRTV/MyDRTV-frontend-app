@@ -15,15 +15,3 @@ export type LoginResponse = {
   user_pk: string;
   user_role: string;
 };
-
-export type User = {
-  user_pk: string;
-  user_name: string;
-  user_email: string;
-};
-
-export type UpdateUser = {
-  user_name?: string;
-  user_email?: string;
-  password?: string;
-};

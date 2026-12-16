@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import { ratingService } from "../services/ratingsServices";
-import type { CreateRating, UpdateRating } from "../types/ratingsTypes";
+import { ratingService } from "@/features/ratings/services/ratingService";
+import type { CreateRating, UpdateRating } from "@/features/ratings/types/ratingsTypes";
 
 export function useRatings() {
   const getRatingsByMovieId = useCallback(

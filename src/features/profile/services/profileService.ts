@@ -1,6 +1,6 @@
-import { api } from "../../../global/services/api/client";
-import { tokenStorage } from "../../../global/services/storage/tokenStorage";
-import { Profile, UpdateProfileInput } from "../types/profileTypes";
+import { api } from "@/services/api/client";
+import { tokenStorage } from "@/services/storage/tokenStorage";
+import { Profile, UpdateProfileInput } from "@/features/profile/types/profileTypes";
 
 export const profileService = {
   // get profile (den indloggede bruger)

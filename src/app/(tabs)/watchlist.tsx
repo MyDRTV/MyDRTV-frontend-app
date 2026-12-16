@@ -4,7 +4,7 @@ import MovieCard from "@/features/movies/components/MovieCard";
 import { useWatchlist } from "@/features/watchlist/hooks/useWatchlist";
 import { ActivityIndicator, FlatList, Text } from "react-native";
 
-export default function MoviesScreen() {
+export default function WatchlistScreen() {
   const {
     watchlist,
     hasError,

@@ -1,5 +1,5 @@
-import { api } from "../../../global/services/api/client";
-import { WatchlistItem } from "../types/watchlistType";
+import { api } from "@/services/api/client";
+import { WatchlistItem } from "@/features/watchlist/types/watchlistTypes";
 
 export const watchlistService = {
   // Hent brugerens watchlist
@@ -19,14 +19,5 @@ export const watchlistService = {
   // Fjern film fra watchlist
   removeFromWatchlist: async (movieId: string): Promise<void> => {
     await api.delete(`/watchlist/${movieId}`);
-  },
-
-  // Tjek om film er på watchlist
-  isInWatchlist: async (movieId: string): Promise<boolean> => {
-    const response = await api.get<{ isInWatchlist: boolean }>(
-      `/watchlist/${movieId}`,
-    );
-
-    return response.data.isInWatchlist;
   },
 };

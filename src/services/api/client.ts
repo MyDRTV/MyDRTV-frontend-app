@@ -4,7 +4,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { router } from "expo-router";
 
-import { tokenStorage } from "../storage/tokenStorage";
+import { tokenStorage } from "@/services/storage/tokenStorage";
 
 // Opret Axios-instansen med standardindstillinger
 export const api = axios.create({

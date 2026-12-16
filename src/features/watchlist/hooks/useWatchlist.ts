@@ -2,16 +2,17 @@ import { isAxiosError } from "axios";
 import { useCallback, useState } from "react";
 
 import { watchlistService } from "@/features/watchlist/services/watchlistService";
-import type { WatchlistItem } from "@/features/watchlist/types/watchlistType";
+import type { WatchlistItem } from "@/features/watchlist/types/watchlistTypes";
 
 export function useWatchlist() {
-  // --------------- ADD MOVIE TO WATCHLIST ------------------- //
+  const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
   const [isAdding, setIsAdding] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  // --------------- ADD MOVIE TO WATCHLIST ------------------- //
   const addToWatchlist = async (movieId: string): Promise<WatchlistItem> => {
     setIsAdding(true);
     setHasError(false);
@@ -43,8 +44,6 @@ export function useWatchlist() {
   };
 
   // ---------------- GET WATCHLIST ------------------- //
-  const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
-
   const getWatchlist = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     setHasError(false);

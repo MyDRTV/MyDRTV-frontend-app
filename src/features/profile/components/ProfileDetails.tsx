@@ -1,30 +1,15 @@
-import { Link, useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { Link, useRouter } from "expo-router";
 import { Alert, Button, StyleSheet, Text, View } from "react-native";
 
 import { authService } from "@/features/auth/services/authService";
 import EditableField from "@/features/profile/components/EditableField";
+import { useProfile } from "@/features/profile/hooks/useProfile";
 import { profileService } from "@/features/profile/services/profileService";
-import type { Profile } from "@/features/profile/types/profileTypes";
 
 // Viser den indloggede brugers oplysninger, som kan redigeres.
 export default function ProfileDetails() {
   const router = useRouter();
-  const [profile, setProfile] = useState<Profile>();
-  const [hasError, setHasError] = useState(false);
-
-  // Hentes, hver gang fanen vises, så profilen passer efter login.
-  useFocusEffect(
-    useCallback(() => {
-      profileService
-        .getProfile()
-        .then((result) => {
-          setProfile(result);
-          setHasError(false);
-        })
-        .catch(() => setHasError(true));
-    }, []),
-  );
+  const { profile, hasError, saveName, saveEmail } = useProfile();
 
   async function handleLogout() {
     await authService.logout();
@@ -41,16 +26,6 @@ export default function ProfileDetails() {
   }
 
   if (!profile) return <Text style={styles.container}>Henter profil…</Text>;
-
-  async function saveName(name: string) {
-    await profileService.updateProfile({ name });
-    setProfile({ ...profile!, user_name: name });
-  }
-
-  async function saveEmail(email: string) {
-    await profileService.updateProfile({ email });
-    setProfile({ ...profile!, user_email: email });
-  }
 
   // Sletter kontoen i backend (DELETE /users/:id) og sender brugeren til login.
   async function deleteAccount() {

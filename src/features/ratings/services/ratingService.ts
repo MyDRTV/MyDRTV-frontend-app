@@ -1,4 +1,4 @@
-import { api } from "../../../global/services/api/client";
+import { api } from "@/services/api/client";
 import type {
   CreateRating,
   CreatedRating,
@@ -6,7 +6,7 @@ import type {
   Ratings,
   UpdateRating,
   UpdatedRating,
-} from "../types/ratingsTypes";
+} from "@/features/ratings/types/ratingsTypes";
 
 export const ratingService = {
   // Get all ratings for a movie

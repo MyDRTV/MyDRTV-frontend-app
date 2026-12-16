@@ -1,6 +1,6 @@
 import type { Movie } from "@/features/movies/types/movieTypes";
 import { useWatchlist } from "@/features/watchlist/hooks/useWatchlist";
-import type { WatchlistItem } from "@/features/watchlist/types/watchlistType";
+import type { WatchlistItem } from "@/features/watchlist/types/watchlistTypes";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
@@ -28,9 +28,13 @@ export default function MovieCard({
 
   const { addToWatchlist, removeFromWatchlist } = useWatchlist();
 
-  React.useEffect(() => {
+  // Følger isSaved, når den ændrer sig udefra (fx når watchlisten er hentet).
+  // Gøres under render i stedet for i en effect, så kortet ikke først tegnes med den gamle værdi.
+  const [previousIsSaved, setPreviousIsSaved] = React.useState(isSaved);
+  if (isSaved !== previousIsSaved) {
+    setPreviousIsSaved(isSaved);
     setSaved(isSaved);
-  }, [isSaved]);
+  }
 
   const handleToggleSaved = async () => {
     if (isTogglingSaved || !canToggleSaved) return;

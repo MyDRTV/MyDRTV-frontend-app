@@ -1,12 +1,8 @@
-import type { Movie } from "../../movies/types/movieTypes";
+import type { Movie } from "@/features/movies/types/movieTypes";
 
 export type WatchlistItem = {
   user_fk: string;
   movie_fk: string;
   watchlist_added_at: string;
   movie: Movie;
-};
-
-export type CreateWatchlist = {
-  movie_fk: string;
 };

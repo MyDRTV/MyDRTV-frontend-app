@@ -6,9 +6,8 @@ export default function RootLayout() {
     // headerBackTitle: ellers viser iOS navnet på forrige skærm, "(tabs)", ved tilbage-pilen.
     <Stack screenOptions={{ headerBackTitle: "Back" }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      {/* Login og signup: ingen header med tilbage-knap, og man kan ikke swipe tilbage */}
-      <Stack.Screen name="(auth)/login" options={{ headerShown: false, gestureEnabled: false }} />
-      <Stack.Screen name="(auth)/signup" options={{ headerShown: false, gestureEnabled: false }} />
+      {/* Login og signup har deres egen stack i (auth)/_layout.tsx. Man kan ikke swipe tilbage til fanerne. */}
+      <Stack.Screen name="(auth)" options={{ headerShown: false, gestureEnabled: false }} />
     </Stack>
   );
 }

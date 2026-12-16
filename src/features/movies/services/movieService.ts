@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
-import { api } from "../../../global/services/api/client";
-import { Genre, Movie, MovieDetailsResult } from "../types/movieTypes";
+import { api } from "@/services/api/client";
+import { Genre, Movie, MovieDetailsResult } from "@/features/movies/types/movieTypes";
 
 export const movieService = {
   // ------------------ GET ALL MOVIES ------------------ //

@@ -1,7 +1,7 @@
-import { api } from "../../../global/services/api/client";
-import { LoginCredentials, LoginResponse, SignupInput, UpdateUser, User } from "../types/authTypes";
+import { api } from "@/services/api/client";
+import { LoginCredentials, LoginResponse, SignupInput } from "@/features/auth/types/authTypes";
 
-import { tokenStorage } from "../../../global/services/storage/tokenStorage";
+import { tokenStorage } from "@/services/storage/tokenStorage";
 
 export const authService = {
   // Signup. Backend opretter brugeren med rollen "user".
@@ -15,13 +15,6 @@ export const authService = {
     await tokenStorage.setToken(response.data.access_token);
     // user_pk gemmes, så profilen kan hente /users/:id (som cookien user_pk på web)
     await tokenStorage.setUserPk(response.data.user_pk);
-  },
-
-  // Update user
-  updateUser: async (userId: string, data: UpdateUser): Promise<User> => {
-    const response = await api.patch<User>(`/users/${userId}`, data);
-
-    return response.data;
   },
 
   // Delete user
