@@ -1,0 +1,245 @@
+# MyDRTV – udviklerguide
+
+Guiden fører dig fra en tom computer til et kørende system og viser, hvor du finder tingene i koden. Brugervejledningen står i [README](README.md).
+
+## Indhold
+
+1. [Kom i gang lokalt](#1-kom-i-gang-lokalt)
+2. [Arkitektur](#2-arkitektur)
+3. [Naming conventions og mappestruktur](#3-naming-conventions-og-mappestruktur)
+4. [Endpoints](#4-endpoints)
+5. [Brugere og roller](#5-brugere-og-roller)
+6. [Lav en ændring](#6-lav-en-ændring)
+7. [Deployment](#7-deployment)
+8. [Sikkerhed](#8-sikkerhed)
+9. [Arbejd videre med AI](#9-arbejd-videre-med-ai)
+
+## 1. Kom i gang lokalt
+
+Du skal bruge Node.js og Docker Desktop. Læg de tre repos i samme mappe, og kør `npm install` i hvert:
+
+```bash
+git clone https://github.com/MyDRTV/MyDRTV-backend.git
+git clone https://github.com/MyDRTV/MyDRTV-frontend-web.git
+git clone https://github.com/MyDRTV/MyDRTV-frontend-app.git
+```
+
+### Backend og database
+
+Du får din egen lokale database med eksempeldata. Du skal ikke bruge adgang til serveren.
+
+1. Lav miljøfilerne ud fra skabelonen:
+
+   ```bash
+   cd MyDRTV-backend
+   cp .env.example .env.development.local
+   cp .env.example .env
+   ```
+
+2. Udfyld begge filer med de samme værdier. Vælg selv adgangskoderne, og lav en `JWT_SECRET` med `openssl rand -hex 32`. Filerne er i `.gitignore`.
+
+3. Start database, backend, website og nginx i Docker. Første gang opretter databasen tabeller og eksempeldata fra `src/database/migrations/seeds/seed.sql` og en app-konto ud fra `DB_USERNAME` og `DB_PASSWORD`:
+
+   ```bash
+   docker compose -p mydrtv-dev --env-file .env.development.local \
+     -f docker-compose.yml -f docker-compose.local.yml up -d --build
+   ```
+
+   Nu kører websitet på <http://localhost:8080> og API'et på <http://localhost:3000>.
+
+4. Vil du rette i backenden med automatisk genstart, så stop backend-containeren og kør den selv:
+
+   ```bash
+   docker compose -p mydrtv-dev stop backend
+   npm run start:dev
+   ```
+
+   Tjek, at <http://localhost:3000/movies> svarer `401`. Så kører den, og du er bare ikke logget ind.
+
+5. Opret en bruger med `POST /auth/signup` eller i appen. En admin laver du i databasen:
+
+   ```bash
+   docker compose -p mydrtv-dev exec db psql -U postgres -d mydrtv \
+     -c "UPDATE users SET user_role = 'admin' WHERE user_email = 'din@mail.dk';"
+   ```
+
+   Brug de værdier for `POSTGRES_USER` og `DB_DATABASE`, du har valgt.
+
+Stop det hele med `docker compose -p mydrtv-dev down`. Tilføj `-v`, hvis databasen skal starte forfra.
+
+### Website
+
+```bash
+cd MyDRTV-frontend-web
+npm run dev
+```
+
+Åbn <http://localhost:3001>. Websitet finder backenden via `API_URL` og bruger `http://localhost:3000`, hvis den ikke er sat.
+
+### App
+
+```bash
+cd MyDRTV-frontend-app
+npx expo start
+```
+
+Scan QR-koden med Expo Go på telefonen, eller tryk `i` for iOS-simulatoren eller `a` for Android-emulatoren. Telefon og computer skal være på samme netværk.
+
+Appen finder backenden via `EXPO_PUBLIC_API_URL` i `.env`. Den peger på den deployede backend, så appen virker lige efter `git clone`. Vil du bruge din lokale backend fra telefonen, så skriv computerens IP-adresse på netværket, fx `http://192.168.1.20:3000`. `localhost` er telefonen selv. Genstart `npx expo start` bagefter.
+
+API-adressen må gerne stå i `EXPO_PUBLIC_API_URL`. Adgangskoder og hemmelige nøgler hører til på serveren.
+
+## 2. Arkitektur
+
+```
+                                          Hetzner-server (Docker)
+Mobilapp (Expo Go) ──────────── /api ──┐
+App i browser ─► Expo Hosting ─ /api ──┼─► nginx :80 ─┬─ /api ─► Backend (NestJS) ─► PostgreSQL
+Admin i browser ─────────────── / ─────┘              └─ /    ─► Website (Next.js) ─► Backend
+```
+
+- **Én backend og én database** deles af app og website.
+- **nginx er eneste indgang.** Backend og database kan ikke nås direkte udefra.
+- **Next.js kalder backenden fra serveren** (Server Components og Server Actions), så browseren aldrig ser login-tokenet.
+- **Teknologivalg:** NestJS giver moduler, guards og DTO-validering. TypeORM og PostgreSQL passer til relationelle data (film, genrer, ratings og watchlist). Expo giver én kodebase til iOS, Android og web.
+
+| Repo | Et kald går gennem |
+|---|---|
+| Backend | Guards (login og rolle) → Controller (DTO) → Service (logik) → Entity (TypeORM) → PostgreSQL |
+| App | Rute → Komponent → Hook → Service → api-klient → Backend |
+| Web | Side → Komponent → Service eller Server Action → `apiFetch` → Backend |
+
+## 3. Naming conventions og mappestruktur
+
+| Hvad | Regel | Eksempel |
+|---|---|---|
+| Variabler og funktioner | camelCase | `handleLogout` |
+| Klasser, komponenter og typer | PascalCase | `MoviesService`, `MovieCard` |
+| Booleans | `is` eller `has` foran | `isLoading` |
+| Tabeller og kolonner | snake_case med tabelnavn som præfiks, `_pk` og `_fk` for nøgler | `movie_title`, `user_fk` |
+| Endpoints | små bogstaver, flertal, bindestreg | `/movies/search-by-title/:title` |
+| Backend-filer | `<navn>.<type>.ts` | `movies.controller.ts`, `create-movie.dto.ts` |
+| App-filer | `<feature>Service.ts`, `<feature>Types.ts`, hooks starter med `use` | `movieService.ts`, `useWatchlist.ts` |
+| Web-filer | `<feature>.service.ts`, `<feature>.types.ts` | `movie.service.ts` |
+| Imports i app og web | alias `@/` | `@/features/movies/...` |
+| Branches | `create/<navn>`, `update/<navn>` | `create/watchlist` |
+| Commits | forbogstav og kort beskrivelse på dansk | `L: tilføjet søgning` |
+
+Databasefelter beholder snake_case helt ud i app og web. Tekst, brugeren ser, er på engelsk. Kommentarer i koden er på dansk.
+
+| Repo | Vigtigste mapper i `src/` |
+|---|---|
+| Backend | `auth/` (guards og decorators), ét modul pr. område: `users/`, `movies/`, `genres/`, `ratings/`, `watchlist/`. Desuden `common/password/` og `database/` (seed) |
+| App | `app/` med skærmene, `features/`, `components/`, `services/api/client.ts` (Axios med token) og `services/storage/tokenStorage.ts` |
+| Web | `app/` med siderne, `features/`, `components/`, `lib/api.ts` (`apiFetch`) og `proxy.ts` (sender ikke-indloggede til `/auth`) |
+
+Vi bruger Expo Router, så appens ruter følger mappestrukturen i `src/app/`: `(auth)/` er login og signup, `(tabs)/` er de tre faner, og `movies/[id].tsx` er filmsiden. Ruterne er tynde. Koden ligger pr. feature i `features/<navn>/` med `components`, `services`, `types` og i appen `hooks`.
+
+## 4. Endpoints
+
+På serveren ligger alle under `/api`. Alt undtagen signup og login kræver headeren `Authorization: Bearer <token>`.
+
+| Metode | Route | Adgang | Note |
+|---|---|---|---|
+| POST | `/auth/signup` | Åben | Body: `username`, `email`, `password` (mindst 8 tegn). Giver altid rollen `user` |
+| POST | `/auth/login` | Åben | Body: `email`, `password`. Svarer `access_token`, `user_pk`, `user_role` |
+| GET | `/users/:id` | user, admin | |
+| PATCH | `/users/:id` | Ejeren eller admin | Body: `name`, `email` |
+| PATCH | `/users/:id/password` | Kun ejeren | Body: `newPassword` |
+| DELETE | `/users/:id` | Ejeren eller admin | `204` |
+| GET | `/movies` | user, admin | 20 pr. side: `data`, `total`, `page`, `limit`, `totalPages` |
+| GET | `/movies/:id` | user, admin | Med genrer og gennemsnitlig rating |
+| GET | `/movies/search-by-title/:title` | user, admin | Liste |
+| GET | `/movies/filter-by-genre/:genre` | user, admin | Sider som `/movies` |
+| POST | `/movies` | admin | |
+| PATCH | `/movies/:id` | admin | |
+| DELETE | `/movies/:id` | admin | |
+| GET | `/ratings/:movieId/my-rating` | user | Egen rating på filmen |
+| POST | `/ratings/:movieId/ratings` | user | Body: `rating` (heltal 1–5) |
+| PATCH | `/ratings/:ratingId` | user, egen rating | Body: `rating` |
+| DELETE | `/ratings/:ratingId` | user, egen rating | `204` |
+| GET | `/watchlist` | user | Egen watchlist |
+| POST | `/watchlist` | user | Body: `moviePk` |
+| DELETE | `/watchlist/:movieId` | user | |
+| GET | `/genres` | admin | Appen finder genrerne ud fra `/movies` |
+| POST | `/genres` | admin | |
+| DELETE | `/genres/:id` | admin | |
+
+## 5. Brugere og roller
+
+Rollen står i kolonnen `user_role`.
+
+| | `user` | `admin` |
+|---|---|---|
+| Får rollen | Ved signup | Kun direkte i databasen |
+| Logger ind i | Appen | Websitet (andre roller afvises) |
+| Se, søge og filtrere film | ✓ | ✓ |
+| Rate film og have watchlist | ✓ | |
+| Rette og slette egen profil | ✓ | ✓ |
+| Oprette, rette og slette film og genrer | | ✓ |
+| Rette og slette andre brugere (kun via API) | | ✓ |
+
+## 6. Lav en ændring
+
+1. Lav en branch fra `main`.
+2. Skriv koden. En ny feature i backenden starter med `nest g resource <navn>`: tilføj en entity, importér modulet i `AppModule`, og sæt `@Roles(...)` på hvert endpoint. `synchronize` er slået fra, så nye tabeller laves med SQL. I app og web laves en mappe i `src/features/<navn>/` og en tynd rute i `src/app/`.
+3. Kør tjekkene:
+
+   | Repo | Tjek |
+   |---|---|
+   | Backend | `npm run lint`, `npm test`, `npm run test:e2e` (mod din lokale database), `npm run build` |
+   | Web | `npm run build` |
+   | App | `npx expo lint`, `npx tsc --noEmit`. Installér pakker med `npx expo install <pakke>` |
+
+4. Lav en pull request til `main`. Når den er merget, deployes backend og web automatisk.
+
+## 7. Deployment
+
+| Del | Hvor |
+|---|---|
+| Backend, PostgreSQL, website og nginx | Docker på en Hetzner-server |
+| Appens webversion | Expo Hosting |
+| Den native app | Ikke udgivet. Køres i Expo Go |
+
+**Backend og web:** Et push til `main` starter GitHub Actions (`.github/workflows/deploy.yml`). Backenden kører lint, unit-tests, e2e-tests og build. Fejler et trin, bliver der ikke deployet. Ellers logger workflowet ind på serveren og kører `docker compose up -d --build`. Dataen i databasen bevares.
+
+**App:** Webversionen kalder en API-rute på Expo-serveren, som sender videre til backenden via `MYDRTV_API_URL`. Den er sat i Expo-projektets `preview`-miljø.
+
+```bash
+npx expo export --platform web
+npx eas-cli@latest deploy --environment preview   # --prod giver en fast adresse
+```
+
+## 8. Sikkerhed
+
+- **Login:** Adgangskoden sammenlignes med en bcrypt-hash (12 runder), og svaret er et JWT, der udløber efter et døgn. Forkert email og forkert adgangskode giver samme `401`.
+- **Token:** Appen gemmer det i `expo-secure-store`. Websitet og appens webversion gemmer det i en `httpOnly`-cookie.
+- **Authentication:** `JwtAuthGuard` er global, så alt er lukket, undtagen endpoints med `@Public()` (signup og login).
+- **Authorization:** `RolesGuard` slår rollen op i databasen ved hvert kald. Ret og slet af en bruger kræver, at man er ejeren eller admin. Ratings kan kun ændres af den, der har lavet dem.
+- **Input:** DTO'er valideres med `class-validator`, og ukendte felter afvises, så fx `user_role` ikke kan sendes med. TypeORM bruger parametriserede forespørgsler.
+- **Data:** `user_password` hentes aldrig med (`select: false`). Databasen kan kun nås fra serveren, og backenden logger ind med en app-konto uden superbrugerrettigheder. Hemmeligheder ligger i `.env` og ikke i git.
+- **Kendte begrænsninger:** Kun HTTP, ingen HTTPS. Ingen refresh-token. Ingen rate limiting på login.
+
+## 9. Arbejd videre med AI
+
+Vi har brugt to AI-værktøjer i terminalen:
+
+- **Claude Code** til at skrive og rette kode på tværs af filerne i et repo.
+- **Codex** til UDFYLD: hvad I brugte Codex til.
+
+Start værktøjet i roden af det repo, du arbejder i. Det læser repoets instruktionsfil, og du kan give det denne guide som kontekst.
+
+| Repo | Fil | Indhold |
+|---|---|---|
+| App | `AGENTS.md` | Slå op i Expo-dokumentationen for den version, appen bruger, i stedet for at gætte. Brug Expo Router og `npx expo install`, og ret aldrig i `ios/` eller `android/` |
+| App | `.claude/settings.json` | Slår Expos officielle Claude-plugin til |
+| Backend | `AGENTS.md` | Brug NestJS' dokumentation (`docs.nestjs.com/llms.txt`), og tjek Nests egne pakker, før du tilføjer et nyt bibliotek |
+| Web | – | Giv agenten afsnit 2 og 3 som kontekst |
+
+**Sådan kvalitetssikrer vi AI-kode:**
+
+1. Agenten arbejder på en branch, aldrig direkte på `main`.
+2. Opgaven beskrives præcist med repo, filer og et eksisterende eksempel at følge.
+3. Vi læser hele diffen. Alt, der committes, skal vi selv kunne forklare.
+4. Vi kører tjekkene fra afsnit 6 og tester featuren, også med forkert rolle og uden login.
+5. Pull request til `main`. CI kører lint, tests og build i backenden og deployer kun, hvis alt er grønt. E2e-testene har fx fanget, at en oprydning fjernede ejerskabstjekket på brugere, før fejlen nåede serveren.
