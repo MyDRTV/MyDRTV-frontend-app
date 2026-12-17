@@ -3,19 +3,11 @@ import type {
   CreateRating,
   CreatedRating,
   MyRating,
-  Ratings,
   UpdateRating,
   UpdatedRating,
 } from "@/features/ratings/types/ratingsTypes";
 
 export const ratingService = {
-  // Get all ratings for a movie
-  getRatingsByMovieId: async (movieId: string): Promise<Ratings[]> => {
-    const response = await api.get<Ratings[]>(`/ratings/${movieId}/ratings`);
-
-    return response.data;
-  },
-
   // Get the current user's rating for a movie
   getMyRating: async (movieId: string): Promise<MyRating | null> => {
     const response = await api.get<MyRating | null>(
