@@ -58,13 +58,17 @@ function json(body: unknown, status: number) {
 
 async function handle(request: Request): Promise<Response> {
   const url = new URL(request.url);
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const forwardedProtocol = request.headers.get("x-forwarded-proto");
+  if (forwardedHost) {
+    url.host = forwardedHost;
+    if (forwardedProtocol === "http" || forwardedProtocol === "https") {
+      url.protocol = `${forwardedProtocol}:`;
+    }
+  }
   const path = url.pathname.slice(API_PATH.length);
   const method = request.method as keyof typeof backendRoutes;
-  // Expo Hosting forwards alias requests to the deployment URL.
-  const forwardedHost = url.hostname.endsWith(".expo.app")
-    ? request.headers.get("x-forwarded-host")
-    : null;
-  const appOrigin = forwardedHost ? `${url.protocol}//${forwardedHost}` : url.origin;
+  const appOrigin = url.origin;
   const fetchSite = request.headers.get("sec-fetch-site");
   const isSameOrigin = request.headers.get("origin") === appOrigin
     && (!fetchSite || fetchSite === "same-origin");
