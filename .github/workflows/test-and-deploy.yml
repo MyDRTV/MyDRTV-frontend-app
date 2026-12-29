@@ -12,16 +12,71 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mydrtv_test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_DATABASE: mydrtv_test
+      E2E_TEST_DB_NAME: mydrtv_test
+      JWT_SECRET: ci-test-secret
+      PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: MyDRTV/MyDRTV-backend
+          ref: main
+          path: MyDRTV-backend
       - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            MyDRTV-backend/package-lock.json
       - run: npm ci
+      - run: npm ci
+        working-directory: MyDRTV-backend
+      - run: npm run build
+        working-directory: MyDRTV-backend
+      - run: psql -h 127.0.0.1 -U postgres -d mydrtv_test -v ON_ERROR_STOP=1 -f src/database/migrations/seeds/seed.sql
+        working-directory: MyDRTV-backend
+      - name: Move backend checkout outside the frontend project
+        run: mv MyDRTV-backend "$RUNNER_TEMP/MyDRTV-backend"
       - run: npm run lint
       - run: npm test
       - run: npx tsc --noEmit
+      - run: npx playwright install --with-deps chromium
+      - name: Run app e2e against the CI PostgreSQL-backed API
+        run: |
+          cd "$RUNNER_TEMP/MyDRTV-backend"
+          export NODE_ENV=production PORT=3000
+          node dist/main.js > "$RUNNER_TEMP/backend.log" 2>&1 &
+          backend_pid=$!
+          trap 'kill "$backend_pid" 2>/dev/null || true; wait "$backend_pid" 2>/dev/null || true' EXIT
+          status=000
+          for attempt in $(seq 1 30); do
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/movies || true)"
+            if [ "$status" = 401 ]; then break; fi
+            sleep 2
+          done
+          if [ "$status" != 401 ]; then
+            cat "$RUNNER_TEMP/backend.log"
+            exit 1
+          fi
+          cd "$GITHUB_WORKSPACE"
+          E2E_API_URL=http://127.0.0.1:3000 npm run test:e2e
       - run: npx expo export --platform web
 
   deploy:
