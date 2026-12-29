@@ -206,7 +206,7 @@ Rollen står i kolonnen `user_role`.
 
    Første gang E2E-testene køres, installér Playwrights Chromium-browser med `npx playwright install chromium`.
 
-   Frontendens E2E-tests bruger den rigtige backend og PostgreSQL-databasen fra Docker. Start først `backend` og `db` med backend-repoets lokale Compose-konfiguration. Testene bruger som standard `http://127.0.0.1:3001`; hvis `APP_PORT` er anderledes, sæt fx `E2E_API_URL=http://127.0.0.1:3000` før `npm run test:e2e`. Kun localhost-adresser accepteres. Kontrollér i backendens `.env.development.local`, at `DB_DATABASE` matcher `E2E_TEST_DB_NAME`. Testene opretter unikke brugere og rydder dem op igen; seed-filmene læses, men ændres ikke.
+   `npm test` kører unit-tests med mocks af API- og storage-lag og kræver ikke Docker. Frontendens E2E-tests bruger den rigtige backend og PostgreSQL-databasen fra Docker. Start først `backend` og `db` med backend-repoets lokale Compose-konfiguration. Testene bruger som standard `http://127.0.0.1:3001`; hvis `APP_PORT` er anderledes, sæt fx `E2E_API_URL=http://127.0.0.1:3000` før `npm run test:e2e`. Kun localhost-adresser accepteres. Kontrollér i backendens `.env.development.local`, at `DB_DATABASE` matcher `E2E_TEST_DB_NAME`. Testene opretter unikke brugere og rydder dem op igen; seed-filmene læses, men ændres ikke.
 
 4. Lav en pull request til `main`. Når den er merget, deployes backend og web automatisk.
 
