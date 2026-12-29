@@ -24,6 +24,7 @@
       "expo-image"
     ],
     "experiments": {
+      "baseUrl": "/app-1",
       "typedRoutes": true,
       "reactCompiler": true
     },
