@@ -52,13 +52,15 @@ jobs:
         working-directory: MyDRTV-backend
       - run: psql -h 127.0.0.1 -U postgres -d mydrtv_test -v ON_ERROR_STOP=1 -f src/database/migrations/seeds/seed.sql
         working-directory: MyDRTV-backend
+      - name: Move backend checkout outside the frontend project
+        run: mv MyDRTV-backend "$RUNNER_TEMP/MyDRTV-backend"
       - run: npm run lint
       - run: npm test
       - run: npx tsc --noEmit
       - run: npx playwright install --with-deps chromium
       - name: Run app e2e against the CI PostgreSQL-backed API
         run: |
-          cd MyDRTV-backend
+          cd "$RUNNER_TEMP/MyDRTV-backend"
           export NODE_ENV=production PORT=3000
           node dist/main.js > "$RUNNER_TEMP/backend.log" 2>&1 &
           backend_pid=$!
