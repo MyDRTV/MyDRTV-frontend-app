@@ -208,19 +208,21 @@ Rollen står i kolonnen `user_role`.
 
    `npm test` kører unit-tests med mocks af API- og storage-lag og kræver ikke Docker. Frontendens E2E-tests bruger den rigtige backend og PostgreSQL-databasen fra Docker. Start først `backend` og `db` med backend-repoets lokale Compose-konfiguration. Testene bruger som standard `http://127.0.0.1:3001`; hvis `APP_PORT` er anderledes, sæt fx `E2E_API_URL=http://127.0.0.1:3000` før `npm run test:e2e`. Kun localhost-adresser accepteres. Kontrollér i backendens `.env.development.local`, at `DB_DATABASE` matcher `E2E_TEST_DB_NAME`. Testene opretter unikke brugere og rydder dem op igen; seed-filmene læses, men ændres ikke.
 
-4. Lav en pull request til `main`. Når den er merget, deployes backend og web automatisk.
+4. Lav en pull request til `main`. Når den er merget, deployer hvert repo sin egen ændring automatisk efter beståede CI-tjek.
 
 ## 7. Deployment
 
 | Del | Hvor |
 |---|---|
 | Backend, PostgreSQL, website og nginx | Docker på en Hetzner-server |
-| Appens webversion | Expo Hosting |
+| Appens webversion | Docker på Hetzner under `/app-1/`; Expo Hosting bruges til preview |
 | Den native app | Ikke udgivet. Køres i Expo Go |
 
-**Backend og web:** Et push til `main` starter GitHub Actions (`.github/workflows/deploy.yml`). Backenden kører lint, unit-tests, e2e-tests og build. Fejler et trin, bliver der ikke deployet. Ellers logger workflowet ind på serveren og kører `docker compose up -d --build`. Dataen i databasen bevares.
+**CI/CD:** Pull requests mod `main` kører kvalitetstjek, og et push til `main` deployer kun efter tjekkene er bestået. Backenden kører lint, unit-tests, database-E2E-tests og build. Web-repoet kører Vitest og Next.js-build. App-repoet kører lint, unit-tests, typecheck og Expo-web-export. Hvert workflow henter den præcise revision, der bestod tjekkene, og bygger kun sin egen Compose-service. Frontendens database-E2E-tests køres lokalt mod Docker-testdatabasen; de indgår ikke i appens GitHub-workflow.
 
 **App:** Webversionen kalder en API-rute på Expo-serveren, som sender videre til backenden via `MYDRTV_API_URL`. Den er sat i Expo-projektets `preview`-miljø.
+
+Alle tre deploy-workflows kræver GitHub Actions-secrets `SSH_KEY` og `SSH_HOST` (repo- eller organisationsniveau). For at blokere merges, før CI er grøn, skal `test`-jobbet vælges som påkrævet status check i branch protection/ruleset for `main` i hvert repo.
 
 ```bash
 npx expo export --platform web
