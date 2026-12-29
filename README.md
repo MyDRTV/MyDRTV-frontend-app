@@ -6,11 +6,11 @@ README'en fører dig fra en tom computer til et kørende system og viser, hvor d
 
 ## Gruppen
 
-| Navn | GitHub | Commit-forbogstav |
-|---|---|---|
-| Anarikke Cristina Kongsager Larsen | Anla0008 | `A` |
-| Lea Mandrup Hejlskov | leamhkea + lh-bbh | `L` |
-| Nana Julie Augustine | nanajulieaugustine | `N` |
+| Navn                               | GitHub             | Commit-forbogstav |
+| ---------------------------------- | ------------------ | ----------------- |
+| Anarikke Cristina Kongsager Larsen | Anla0008           | `A`               |
+| Lea Mandrup Hejlskov               | leamhkea + lh-bbh  | `L`               |
+| Nana Julie Augustine               | nanajulieaugustine | `N`               |
 
 Projektet består af tre repos under [github.com/MyDRTV](https://github.com/MyDRTV): [`MyDRTV-backend`](https://github.com/MyDRTV/MyDRTV-backend) (NestJS og PostgreSQL), [`MyDRTV-frontend-app`](https://github.com/MyDRTV/MyDRTV-frontend-app) (Expo/React Native) og [`MyDRTV-frontend-web`](https://github.com/MyDRTV/MyDRTV-frontend-web) (Next.js).
 
@@ -107,7 +107,7 @@ API-adressen må gerne stå i `EXPO_PUBLIC_API_URL`. Adgangskoder og hemmelige n
 ```
                                           Hetzner-server (Docker)
 Mobilapp (Expo Go) ──────────── /api ──┐
-App i browser ─► Expo Hosting ─ /api ──┼─► nginx :80 ─┬─ /api ─► Backend (NestJS) ─► PostgreSQL
+App i browser ─► Hetzner /app-1/ ─ /api ──┼─► nginx :80 ─┬─ /api ─► Backend (NestJS) ─► PostgreSQL
 Admin i browser ─────────────── / ─────┘              └─ /    ─► Website (Next.js) ─► Backend
 ```
 
@@ -116,35 +116,35 @@ Admin i browser ─────────────── / ─────�
 - **Next.js kalder backenden fra serveren** (Server Components og Server Actions), så browseren aldrig ser login-tokenet.
 - **Teknologivalg:** NestJS giver moduler, guards og DTO-validering. TypeORM og PostgreSQL passer til relationelle data (film, genrer, ratings og watchlist). Expo giver én kodebase til iOS, Android og web.
 
-| Repo | Et kald går gennem |
-|---|---|
+| Repo    | Et kald går gennem                                                                           |
+| ------- | -------------------------------------------------------------------------------------------- |
 | Backend | Guards (login og rolle) → Controller (DTO) → Service (logik) → Entity (TypeORM) → PostgreSQL |
-| App | Rute → Komponent → Hook → Service → api-klient → Backend |
-| Web | Side → Komponent → Service eller Server Action → `apiFetch` → Backend |
+| App     | Rute → Komponent → Hook → Service → api-klient → Backend                                     |
+| Web     | Side → Komponent → Service eller Server Action → `apiFetch` → Backend                        |
 
 ## 3. Naming conventions og mappestruktur
 
-| Hvad | Regel | Eksempel |
-|---|---|---|
-| Variabler og funktioner | camelCase | `handleLogout` |
-| Klasser, komponenter og typer | PascalCase | `MoviesService`, `MovieCard` |
-| Booleans | `is` eller `has` foran | `isLoading` |
-| Tabeller og kolonner | snake_case med tabelnavn som præfiks, `_pk` og `_fk` for nøgler | `movie_title`, `user_fk` |
-| Endpoints | små bogstaver, flertal, bindestreg | `/movies/search-by-title/:title` |
-| Backend-filer | `<navn>.<type>.ts` | `movies.controller.ts`, `create-movie.dto.ts` |
-| App-filer | `<feature>Service.ts`, `<feature>Types.ts`, hooks starter med `use` | `movieService.ts`, `useWatchlist.ts` |
-| Web-filer | `<feature>.service.ts`, `<feature>.types.ts` | `movie.service.ts` |
-| Imports i app og web | alias `@/` | `@/features/movies/...` |
-| Branches | `create/<navn>`, `update/<navn>` | `create/watchlist` |
-| Commits | forbogstav og kort beskrivelse på dansk | `L: tilføjet søgning` |
+| Hvad                          | Regel                                                               | Eksempel                                      |
+| ----------------------------- | ------------------------------------------------------------------- | --------------------------------------------- |
+| Variabler og funktioner       | camelCase                                                           | `handleLogout`                                |
+| Klasser, komponenter og typer | PascalCase                                                          | `MoviesService`, `MovieCard`                  |
+| Booleans                      | `is` eller `has` foran                                              | `isLoading`                                   |
+| Tabeller og kolonner          | snake_case med tabelnavn som præfiks, `_pk` og `_fk` for nøgler     | `movie_title`, `user_fk`                      |
+| Endpoints                     | små bogstaver, flertal, bindestreg                                  | `/movies/search-by-title/:title`              |
+| Backend-filer                 | `<navn>.<type>.ts`                                                  | `movies.controller.ts`, `create-movie.dto.ts` |
+| App-filer                     | `<feature>Service.ts`, `<feature>Types.ts`, hooks starter med `use` | `movieService.ts`, `useWatchlist.ts`          |
+| Web-filer                     | `<feature>.service.ts`, `<feature>.types.ts`                        | `movie.service.ts`                            |
+| Imports i app og web          | alias `@/`                                                          | `@/features/movies/...`                       |
+| Branches                      | `create/<navn>`, `update/<navn>`                                    | `create/watchlist`                            |
+| Commits                       | forbogstav og kort beskrivelse på dansk                             | `L: tilføjet søgning`                         |
 
 Databasefelter beholder snake_case helt ud i app og web. Tekst, brugeren ser, er på engelsk. Kommentarer i koden er på dansk.
 
-| Repo | Vigtigste mapper i `src/` |
-|---|---|
+| Repo    | Vigtigste mapper i `src/`                                                                                                                                       |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Backend | `auth/` (guards og decorators), ét modul pr. område: `users/`, `movies/`, `genres/`, `ratings/`, `watchlist/`. Desuden `common/password/` og `database/` (seed) |
-| App | `app/` med skærmene, `features/`, `components/`, `services/api/client.ts` (Axios med token) og `services/storage/tokenStorage.ts` |
-| Web | `app/` med siderne, `features/`, `components/`, `lib/api.ts` (`apiFetch`) og `proxy.ts` (sender ikke-indloggede til `/auth`) |
+| App     | `app/` med skærmene, `features/`, `components/`, `services/api/client.ts` (Axios med token) og `services/storage/tokenStorage.ts`                               |
+| Web     | `app/` med siderne, `features/`, `components/`, `lib/api.ts` (`apiFetch`) og `proxy.ts` (sender ikke-indloggede til `/auth`)                                    |
 
 Vi bruger Expo Router, så appens ruter følger mappestrukturen i `src/app/`: `(auth)/` er login og signup, `(tabs)/` er de tre faner, og `movies/[id].tsx` er filmsiden. Ruterne er tynde. Koden ligger pr. feature i `features/<navn>/` med `components`, `services`, `types` og i appen `hooks`.
 
@@ -152,45 +152,45 @@ Vi bruger Expo Router, så appens ruter følger mappestrukturen i `src/app/`: `(
 
 På serveren ligger alle under `/api`. Alt undtagen signup og login kræver headeren `Authorization: Bearer <token>`.
 
-| Metode | Route | Adgang | Note |
-|---|---|---|---|
-| POST | `/auth/signup` | Åben | Body: `username`, `email`, `password` (mindst 8 tegn). Giver altid rollen `user` |
-| POST | `/auth/login` | Åben | Body: `email`, `password`. Svarer `access_token`, `user_pk`, `user_role` |
-| GET | `/users/:id` | user, admin | |
-| PATCH | `/users/:id` | Ejeren eller admin | Body: `name`, `email` |
-| PATCH | `/users/:id/password` | Kun ejeren | Body: `newPassword` |
-| DELETE | `/users/:id` | Ejeren eller admin | `204` |
-| GET | `/movies` | user, admin | 20 pr. side: `data`, `total`, `page`, `limit`, `totalPages` |
-| GET | `/movies/:id` | user, admin | Med genrer og gennemsnitlig rating |
-| GET | `/movies/search-by-title/:title` | user, admin | Liste |
-| GET | `/movies/filter-by-genre/:genre` | user, admin | Sider som `/movies` |
-| POST | `/movies` | admin | |
-| PATCH | `/movies/:id` | admin | |
-| DELETE | `/movies/:id` | admin | |
-| GET | `/ratings/:movieId/my-rating` | user | Egen rating på filmen |
-| POST | `/ratings/:movieId/ratings` | user | Body: `rating` (heltal 1–5) |
-| PATCH | `/ratings/:ratingId` | user, egen rating | Body: `rating` |
-| DELETE | `/ratings/:ratingId` | user, egen rating | `204` |
-| GET | `/watchlist` | user | Egen watchlist |
-| POST | `/watchlist` | user | Body: `moviePk` |
-| DELETE | `/watchlist/:movieId` | user | |
-| GET | `/genres` | admin | Appen finder genrerne ud fra `/movies` |
-| POST | `/genres` | admin | |
-| DELETE | `/genres/:id` | admin | |
+| Metode | Route                            | Adgang             | Note                                                                             |
+| ------ | -------------------------------- | ------------------ | -------------------------------------------------------------------------------- |
+| POST   | `/auth/signup`                   | Åben               | Body: `username`, `email`, `password` (mindst 8 tegn). Giver altid rollen `user` |
+| POST   | `/auth/login`                    | Åben               | Body: `email`, `password`. Svarer `access_token`, `user_pk`, `user_role`         |
+| GET    | `/users/:id`                     | user, admin        |                                                                                  |
+| PATCH  | `/users/:id`                     | Ejeren eller admin | Body: `name`, `email`                                                            |
+| PATCH  | `/users/:id/password`            | Kun ejeren         | Body: `newPassword`                                                              |
+| DELETE | `/users/:id`                     | Ejeren eller admin | `204`                                                                            |
+| GET    | `/movies`                        | user, admin        | 20 pr. side: `data`, `total`, `page`, `limit`, `totalPages`                      |
+| GET    | `/movies/:id`                    | user, admin        | Med genrer og gennemsnitlig rating                                               |
+| GET    | `/movies/search-by-title/:title` | user, admin        | Liste                                                                            |
+| GET    | `/movies/filter-by-genre/:genre` | user, admin        | Sider som `/movies`                                                              |
+| POST   | `/movies`                        | admin              |                                                                                  |
+| PATCH  | `/movies/:id`                    | admin              |                                                                                  |
+| DELETE | `/movies/:id`                    | admin              |                                                                                  |
+| GET    | `/ratings/:movieId/my-rating`    | user               | Egen rating på filmen                                                            |
+| POST   | `/ratings/:movieId/ratings`      | user               | Body: `rating` (heltal 1–5)                                                      |
+| PATCH  | `/ratings/:ratingId`             | user, egen rating  | Body: `rating`                                                                   |
+| DELETE | `/ratings/:ratingId`             | user, egen rating  | `204`                                                                            |
+| GET    | `/watchlist`                     | user               | Egen watchlist                                                                   |
+| POST   | `/watchlist`                     | user               | Body: `moviePk`                                                                  |
+| DELETE | `/watchlist/:movieId`            | user               |                                                                                  |
+| GET    | `/genres`                        | admin              | Appen finder genrerne ud fra `/movies`                                           |
+| POST   | `/genres`                        | admin              |                                                                                  |
+| DELETE | `/genres/:id`                    | admin              |                                                                                  |
 
 ## 5. Brugere og roller
 
 Rollen står i kolonnen `user_role`.
 
-| | `user` | `admin` |
-|---|---|---|
-| Får rollen | Ved signup | Kun direkte i databasen |
-| Logger ind i | Appen | Websitet (andre roller afvises) |
-| Se, søge og filtrere film | ✓ | ✓ |
-| Rate film og have watchlist | ✓ | |
-| Rette og slette egen profil | ✓ | ✓ |
-| Oprette, rette og slette film og genrer | | ✓ |
-| Rette og slette andre brugere (kun via API) | | ✓ |
+|                                             | `user`     | `admin`                         |
+| ------------------------------------------- | ---------- | ------------------------------- |
+| Får rollen                                  | Ved signup | Kun direkte i databasen         |
+| Logger ind i                                | Appen      | Websitet (andre roller afvises) |
+| Se, søge og filtrere film                   | ✓          | ✓                               |
+| Rate film og have watchlist                 | ✓          |                                 |
+| Rette og slette egen profil                 | ✓          | ✓                               |
+| Oprette, rette og slette film og genrer     |            | ✓                               |
+| Rette og slette andre brugere (kun via API) |            | ✓                               |
 
 ## 6. Lav en ændring
 
@@ -198,11 +198,11 @@ Rollen står i kolonnen `user_role`.
 2. Skriv koden. En ny feature i backenden starter med `nest g resource <navn>`: tilføj en entity, importér modulet i `AppModule`, og sæt `@Roles(...)` på hvert endpoint. `synchronize` er slået fra, så nye tabeller laves med SQL. I app og web laves en mappe i `src/features/<navn>/` og en tynd rute i `src/app/`.
 3. Kør tjekkene:
 
-   | Repo | Tjek |
-   |---|---|
-   | Backend | `npm run lint`, `npm test`, `npm run test:e2e` (mod din lokale database), `npm run build` |
-   | Web | `npm run build` |
-   | App | `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run test:e2e`. Installér Expo-pakker med `npx expo install <pakke>` |
+   | Repo    | Tjek                                                                                                                     |
+   | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+   | Backend | `npm run lint`, `npm test`, `npm run test:e2e` (mod din lokale database), `npm run build`                                |
+   | Web     | `npm run build`                                                                                                          |
+   | App     | `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run test:e2e`. Installér Expo-pakker med `npx expo install <pakke>` |
 
    Første gang E2E-testene køres, installér Playwrights Chromium-browser med `npx playwright install chromium`.
 
@@ -212,17 +212,19 @@ Rollen står i kolonnen `user_role`.
 
 ## 7. Deployment
 
-| Del | Hvor |
-|---|---|
-| Backend, PostgreSQL, website og nginx | Docker på en Hetzner-server |
-| Appens webversion | Docker på Hetzner under `/app-1/`; Expo Hosting bruges til preview |
-| Den native app | Ikke udgivet. Køres i Expo Go |
+| Del                                   | Hvor                                                               |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| Backend, PostgreSQL, website og nginx | Docker på en Hetzner-server                                        |
+| Appens webversion                     | Docker på Hetzner under `/app-1/`; Expo Hosting bruges til preview |
+| Den native app                        | Ikke udgivet. Køres i Expo Go                                      |
 
 **CI/CD:** Pull requests mod `main` kører kvalitetstjek, og et push til `main` deployer kun efter tjekkene er bestået. Backenden kører lint, unit-tests, database-E2E-tests og build. Web-repoet kører Vitest og Next.js-build. App-repoet kører lint, unit-tests, typecheck og Expo-web-export. Hvert workflow henter den præcise revision, der bestod tjekkene, og bygger kun sin egen Compose-service. Frontendens database-E2E-tests køres lokalt mod Docker-testdatabasen; de indgår ikke i appens GitHub-workflow.
 
 **App:** Webversionen kalder en API-rute på Expo-serveren, som sender videre til backenden via `MYDRTV_API_URL`. Den er sat i Expo-projektets `preview`-miljø.
 
 Alle tre deploy-workflows kræver GitHub Actions-secrets `SSH_KEY` og `SSH_HOST` (repo- eller organisationsniveau). For at blokere merges, før CI er grøn, skal `test`-jobbet vælges som påkrævet status check i branch protection/ruleset for `main` i hvert repo.
+
+Ved appens første deploy kloner workflowet app-repoet til `~/MyDRTV-frontend-app` på Hetzner. Mappen skal ligge ved siden af `~/MyDRTV-backend`, fordi Compose bygger appen fra `../MyDRTV-frontend-app`.
 
 ```bash
 npx expo export --platform web
@@ -245,12 +247,12 @@ Vi har brugt **Claude Code** og **Codex** i terminalen til at skrive og rette ko
 
 Start værktøjet i roden af det repo, du arbejder i. Det læser repoets instruktionsfil, og du kan give det denne README som kontekst.
 
-| Repo | Fil | Indhold |
-|---|---|---|
-| App | `AGENTS.md` | Slå op i Expo-dokumentationen for den version, appen bruger, i stedet for at gætte. Brug Expo Router og `npx expo install`, og ret aldrig i `ios/` eller `android/` |
-| App | `.claude/settings.json` | Slår Expos officielle Claude-plugin til |
-| Backend | `AGENTS.md` | Brug NestJS' dokumentation (`docs.nestjs.com/llms.txt`), og tjek Nests egne pakker, før du tilføjer et nyt bibliotek |
-| Web | – | Giv agenten afsnit 2 og 3 som kontekst |
+| Repo    | Fil                     | Indhold                                                                                                                                                             |
+| ------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App     | `AGENTS.md`             | Slå op i Expo-dokumentationen for den version, appen bruger, i stedet for at gætte. Brug Expo Router og `npx expo install`, og ret aldrig i `ios/` eller `android/` |
+| App     | `.claude/settings.json` | Slår Expos officielle Claude-plugin til                                                                                                                             |
+| Backend | `AGENTS.md`             | Brug NestJS' dokumentation (`docs.nestjs.com/llms.txt`), og tjek Nests egne pakker, før du tilføjer et nyt bibliotek                                                |
+| Web     | –                       | Giv agenten afsnit 2 og 3 som kontekst                                                                                                                              |
 
 **Sådan kvalitetssikrer vi AI-kode:**
 
@@ -264,10 +266,10 @@ Start værktøjet i roden af det repo, du arbejder i. Det læser repoets instruk
 
 ### Demokonti
 
-| Konto | Email | Adgangskode | Bruges i |
-|---|---|---|---|
-| Almindelig bruger | `user@mail.com` | `password` | Appen |
-| Administrator | `admin@mail.com` | `password` | Admin-websitet |
+| Konto             | Email            | Adgangskode | Bruges i       |
+| ----------------- | ---------------- | ----------- | -------------- |
+| Almindelig bruger | `user@mail.com`  | `password`  | Appen          |
+| Administrator     | `admin@mail.com` | `password`  | Admin-websitet |
 
 Begge er demokonti, som kun er oprettet til afprøvning. Du kan også oprette din egen bruger i appen.
 
@@ -275,7 +277,7 @@ Begge er demokonti, som kun er oprettet til afprøvning. Du kan også oprette di
 
 Appen kører i browseren, også på en telefon. Du skal ikke installere noget.
 
-1. Åbn <https://mydrtv-frontend--559gg1tpm1.expo.app>.
+1. Åbn <http://46.62.252.6/app-1/>.
 2. Log ind med demobrugeren, eller tryk **Sign up** og opret din egen.
 3. Under **Movies** kan du søge på titel og filtrere på genre. Tryk på en film for at se beskrivelse og gennemsnitlig rating.
 4. På filmsiden kan du give filmen 1–5 stjerner og gemme den på din watchlist. Du kan ændre eller fjerne din rating igen.
@@ -287,7 +289,7 @@ Appen kører i browseren, også på en telefon. Du skal ikke installere noget.
 Websitet er kun for administratorer. Andre brugere bliver afvist ved login.
 
 1. Åbn <http://46.62.252.6/>.
-2. Log ind med administrator-kontoen.
+2. Log ind med user-kontoen.
 3. Under **Movies** kan du se og søge i filmkataloget. På hvert filmkort kan du åbne **Edit movie** og rette eller slette filmen.
 4. Under **Create new movie** opretter du en ny film. Her kan du også oprette og slette genrer.
 

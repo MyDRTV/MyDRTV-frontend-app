@@ -39,6 +39,9 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan "$SSH_HOST" >> ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy_key "root@$SSH_HOST" "
+            if [ ! -d ~/MyDRTV-frontend-app/.git ]; then
+              git clone --branch main --single-branch https://github.com/MyDRTV/MyDRTV-frontend-app.git ~/MyDRTV-frontend-app
+            fi &&
             cd ~/MyDRTV-frontend-app &&
             git fetch origin main &&
             git checkout --detach $GITHUB_SHA &&
