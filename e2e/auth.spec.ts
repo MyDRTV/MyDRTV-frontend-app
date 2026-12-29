@@ -98,6 +98,11 @@ test("signup shows the backend validation message for an existing email", async 
   const response = signupResponse(page);
   await page.getByRole("button", { name: "Create account" }).click();
 
-  expect((await response).status()).toBe(409);
-  await expect(page.getByText("Email er allerede i brug")).toBeVisible();
+  const signup = await response;
+  expect(signup.status()).toBe(409);
+
+  const body: { message?: string | string[] } = await signup.json();
+  const message = Array.isArray(body.message) ? body.message[0] : body.message;
+  if (!message) throw new Error("Signup conflict response did not include a message");
+  await expect(page.getByText(message)).toBeVisible();
 });
