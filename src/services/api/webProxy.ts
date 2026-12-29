@@ -102,6 +102,8 @@ async function handle(request: Request): Promise<Response> {
   if (!backendUrl) return json({ message: "The backend URL is missing or invalid" }, 503);
 
   const headers = new Headers({ Accept: "application/json" });
+  const clientIp = request.headers.get("x-real-ip");
+  if (clientIp) headers.set("X-Forwarded-For", clientIp);
   if (!isPublic && session) headers.set("Authorization", `Bearer ${session.access_token}`);
   const hasBody = method === "POST" || method === "PATCH";
   if (hasBody) {
